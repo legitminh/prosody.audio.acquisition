@@ -1,3 +1,8 @@
+"""
+Concurrent download of YouTube video segments based on a list of lines.
+Each line contains a YouTube embed URL with start and end times.
+The downloaded segments are saved to the output directory and then resampled.
+"""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 

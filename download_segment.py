@@ -1,3 +1,6 @@
+"""
+Various methods to download a segment from a YouTube video.
+"""
 
 def download_youtube_segment_library(video_url, start_time, end_time, output):
     import yt_dlp.utils
@@ -57,6 +60,8 @@ def download_youtube_segment_cli(video_url, start_time, end_time, output):
         check=True,
     )
 
-
 def download_youtube_segment(video_url, start_time, end_time, output):
+    """
+    Download youtube segment from startime to endtime and save it at output
+    """
     download_youtube_segment_cli(video_url, start_time, end_time, output)
