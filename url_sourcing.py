@@ -1,16 +1,15 @@
+"""
+Search Filmot for videos containing a specific query and return detailed information about the matching videos.
+"""
 import os
 from dotenv import load_dotenv
 
-# Load variables from the .env file into the environment
-load_dotenv() 
-# Returns None if 'API_KEY' is missing
-api_key = os.getenv("FILMOTAPI_KEY")
 
 
 import json
 import math
 import requests
-
+from datetime import date
 
 def search_filmot_complete(
     query: str,
@@ -18,19 +17,29 @@ def search_filmot_complete(
     api_key: str,
     lang: str = "en",
     clip_duration: int = 16,
+    start_date: str | None = None,  # YYYY-MM-DD
+    end_date: str | None = None,    # YYYY-MM-DD
 ) -> dict:
     """
     Search Filmot for N distinct videos containing an exact phrase.
 
+    Optionally filter videos by upload date (inclusive).
+
     Returns a JSON-compatible dict with video IDs, timestamps,
     matching subtitle text, and YouTube clip URLs.
-
-    By: ChatGPT
     """
     if n < 1:
         raise ValueError("n must be positive")
     if clip_duration < 1:
         raise ValueError("clip_duration must be positive")
+
+    # Validate date range
+    for value in (start_date, end_date):
+        if value is not None:
+            date.fromisoformat(value)
+
+    if start_date and end_date and start_date > end_date:
+        raise ValueError("start_date must be <= end_date")
 
     endpoint = "https://apiv1.filmot.com/api/v1/getsubtitlesearch"
     headers = {"X-API-Key": api_key}
@@ -53,6 +62,12 @@ def search_filmot_complete(
                 "getSnippets": 1,
             }
 
+            # Filter by video upload date
+            if start_date is not None:
+                params["startDate"] = start_date
+            if end_date is not None:
+                params["endDate"] = end_date
+
             response = session.get(
                 endpoint,
                 headers=headers,
@@ -62,7 +77,6 @@ def search_filmot_complete(
             response.raise_for_status()
             data = response.json()
 
-            # Support flat exports and legacy envelopes.
             if isinstance(data, list):
                 videos = data
             elif isinstance(data, dict):
@@ -93,9 +107,6 @@ def search_filmot_complete(
                     continue
 
                 hit = hits[0]
-
-                # A hit can contain a timestamp and optional
-                # contextual caption lines.
                 timestamp = hit.get("start")
                 lines = hit.get("lines") or []
 
@@ -152,24 +163,29 @@ def search_filmot_complete(
 
     return {
         "query": query,
+        "start_date": start_date,
+        "end_date": end_date,
         "count": len(results),
         "videos": results,
     }
 
 def search_filmot(query, n) -> dict:
+    """
+    automatically get api key and return the json result from the search.
+    """
+    # Load variables from the .env file into the environment
+    load_dotenv() 
+    # Returns None if 'API_KEY' is missing
+    api_key = os.getenv("FILMOTAPI_KEY")
     if api_key is None:
         raise ValueError("FILMOT_API_KEY is not set in the environment variables.")
     return search_filmot_complete(query, n, api_key=api_key)
 
 # Example
 if __name__ == "__main__":
-    if api_key is None:
-        raise ValueError("FILMOT_API_KEY is not set in the environment variables.")
-
-    result = search_filmot_complete(
+    result = search_filmot(
         query="some people",
         n=1,
-        api_key=api_key,
     )
 
     with open("results.json", "w", encoding="utf-8") as f:
