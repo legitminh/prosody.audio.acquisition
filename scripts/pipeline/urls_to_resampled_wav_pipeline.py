@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import concurrent_lines_download
+import scripts.concurrent_lines_download as concurrent_lines_download
 
 
 def urls_to_resampled_wav_pipeline(
@@ -13,4 +13,4 @@ def urls_to_resampled_wav_pipeline(
     with source_txt.open() as f:
         lines = f.readlines()
 
-    concurrent_lines_download.concurrent_lines_download(lines, out, resampled_out)
+    concurrent_lines_download.concurrent_lines_download(lines, resampled_out)

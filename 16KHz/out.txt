@@ -1,0 +1,250 @@
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 670179072 (id) Filtered hits: 923 (#) query start 0.14 (s) , query stop 22.57 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/1 copy.wav ; 0.136 ; 22.568 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/1 copy.wav ; 670179072 ; 0.136 ; 22.568 ; 923 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 1 (id) Filtered hits: 779 (#) query start 0.62 (s) , query stop 21.63 (s) 
+Matches 2 (id) Filtered hits: 318 (#) query start 10.11 (s) , query stop 21.63 (s) 
+Matches 3 (id) Filtered hits: 342 (#) query start 10.11 (s) , query stop 21.63 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/1.wav ; 0.616 ; 21.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/1.wav ; 1 ; 0.616 ; 21.632 ; 779 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/1.wav ; 10.112 ; 21.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/3.wav ; 3 ; 0.112 ; 11.632 ; 342 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/1.wav ; 10.112 ; 21.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/2.wav ; 2 ; 0.112 ; 11.632 ; 318 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 10 (id) Filtered hits: 623 (#) query start 0.35 (s) , query stop 15.34 (s) 
+Matches 11 (id) Filtered hits: 623 (#) query start 0.35 (s) , query stop 15.34 (s) 
+Matches 12 (id) Filtered hits: 623 (#) query start 0.35 (s) , query stop 15.34 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/10.wav ; 0.352 ; 15.336 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/10.wav ; 10 ; 0.352 ; 15.336 ; 623 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/10.wav ; 0.352 ; 15.336 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/11.wav ; 11 ; 0.352 ; 15.336 ; 623 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/10.wav ; 0.352 ; 15.336 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/12.wav ; 12 ; 0.352 ; 15.336 ; 623 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 10 (id) Filtered hits: 623 (#) query start 0.35 (s) , query stop 15.34 (s) 
+Matches 11 (id) Filtered hits: 715 (#) query start 0.35 (s) , query stop 18.51 (s) 
+Matches 12 (id) Filtered hits: 715 (#) query start 0.35 (s) , query stop 18.51 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/11.wav ; 0.352 ; 18.512 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/11.wav ; 11 ; 0.352 ; 18.512 ; 715 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/11.wav ; 0.352 ; 18.512 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/12.wav ; 12 ; 0.352 ; 18.512 ; 715 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/11.wav ; 0.352 ; 15.336 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/10.wav ; 10 ; 0.352 ; 15.336 ; 623 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 10 (id) Filtered hits: 623 (#) query start 0.35 (s) , query stop 15.34 (s) 
+Matches 11 (id) Filtered hits: 715 (#) query start 0.35 (s) , query stop 18.51 (s) 
+Matches 12 (id) Filtered hits: 715 (#) query start 0.35 (s) , query stop 18.51 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/12.wav ; 0.352 ; 18.512 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/11.wav ; 11 ; 0.352 ; 18.512 ; 715 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/12.wav ; 0.352 ; 18.512 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/12.wav ; 12 ; 0.352 ; 18.512 ; 715 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/12.wav ; 0.352 ; 15.336 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/10.wav ; 10 ; 0.352 ; 15.336 ; 623 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 13 (id) Filtered hits: 636 (#) query start 0.20 (s) , query stop 18.22 (s) 
+Matches 14 (id) Filtered hits: 636 (#) query start 0.20 (s) , query stop 18.22 (s) 
+Matches 15 (id) Filtered hits: 636 (#) query start 0.20 (s) , query stop 18.22 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/13.wav ; 0.200 ; 18.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/13.wav ; 13 ; 0.200 ; 18.216 ; 636 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/13.wav ; 0.200 ; 18.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/14.wav ; 14 ; 0.200 ; 18.216 ; 636 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/13.wav ; 0.200 ; 18.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/15.wav ; 15 ; 0.200 ; 18.216 ; 636 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 13 (id) Filtered hits: 636 (#) query start 0.20 (s) , query stop 18.22 (s) 
+Matches 14 (id) Filtered hits: 674 (#) query start 0.20 (s) , query stop 20.55 (s) 
+Matches 15 (id) Filtered hits: 674 (#) query start 0.20 (s) , query stop 20.55 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/14.wav ; 0.200 ; 20.552 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/14.wav ; 14 ; 0.200 ; 20.552 ; 674 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/14.wav ; 0.200 ; 20.552 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/15.wav ; 15 ; 0.200 ; 20.552 ; 674 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/14.wav ; 0.200 ; 18.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/13.wav ; 13 ; 0.200 ; 18.216 ; 636 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 13 (id) Filtered hits: 636 (#) query start 0.20 (s) , query stop 18.22 (s) 
+Matches 14 (id) Filtered hits: 674 (#) query start 0.20 (s) , query stop 20.55 (s) 
+Matches 15 (id) Filtered hits: 674 (#) query start 0.20 (s) , query stop 20.55 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/15.wav ; 0.200 ; 20.552 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/14.wav ; 14 ; 0.200 ; 20.552 ; 674 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/15.wav ; 0.200 ; 20.552 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/15.wav ; 15 ; 0.200 ; 20.552 ; 674 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/15.wav ; 0.200 ; 18.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/13.wav ; 13 ; 0.200 ; 18.216 ; 636 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 16 (id) Filtered hits: 489 (#) query start 0.49 (s) , query stop 14.20 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/16.wav ; 0.488 ; 14.200 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/16.wav ; 16 ; 0.488 ; 14.200 ; 489 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 17 (id) Filtered hits: 562 (#) query start 0.54 (s) , query stop 19.50 (s) 
+Matches 18 (id) Filtered hits: 593 (#) query start 0.54 (s) , query stop 20.60 (s) 
+Matches 19 (id) Filtered hits: 593 (#) query start 0.54 (s) , query stop 20.60 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/18.wav ; 0.536 ; 20.600 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/18.wav ; 18 ; 0.536 ; 20.600 ; 593 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/18.wav ; 0.536 ; 20.600 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/19.wav ; 19 ; 0.536 ; 20.600 ; 593 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/18.wav ; 0.536 ; 19.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/17.wav ; 17 ; 0.536 ; 19.496 ; 562 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 17 (id) Filtered hits: 562 (#) query start 0.54 (s) , query stop 19.50 (s) 
+Matches 18 (id) Filtered hits: 593 (#) query start 0.54 (s) , query stop 20.60 (s) 
+Matches 19 (id) Filtered hits: 593 (#) query start 0.54 (s) , query stop 20.60 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/19.wav ; 0.536 ; 20.600 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/18.wav ; 18 ; 0.536 ; 20.600 ; 593 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/19.wav ; 0.536 ; 20.600 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/19.wav ; 19 ; 0.536 ; 20.600 ; 593 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/19.wav ; 0.536 ; 19.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/17.wav ; 17 ; 0.536 ; 19.496 ; 562 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 1 (id) Filtered hits: 318 (#) query start 0.11 (s) , query stop 11.63 (s) 
+Matches 2 (id) Filtered hits: 347 (#) query start 0.11 (s) , query stop 12.57 (s) 
+Matches 3 (id) Filtered hits: 347 (#) query start 0.11 (s) , query stop 12.57 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/2.wav ; 0.112 ; 12.568 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/2.wav ; 2 ; 0.112 ; 12.568 ; 347 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/2.wav ; 0.112 ; 12.568 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/3.wav ; 3 ; 0.112 ; 12.568 ; 347 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/2.wav ; 0.112 ; 11.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/1.wav ; 1 ; 10.112 ; 21.632 ; 318 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 20 (id) Filtered hits: 346 (#) query start 0.16 (s) , query stop 17.03 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/20.wav ; 0.160 ; 17.032 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/20.wav ; 20 ; 0.160 ; 17.032 ; 346 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 21 (id) Filtered hits: 531 (#) query start 0.24 (s) , query stop 22.46 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/21.wav ; 0.240 ; 22.464 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/21.wav ; 21 ; 0.240 ; 22.464 ; 531 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 22 (id) Filtered hits: 840 (#) query start 0.36 (s) , query stop 18.62 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/22.wav ; 0.360 ; 18.624 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/22.wav ; 22 ; 0.360 ; 18.624 ; 840 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 23 (id) Filtered hits: 520 (#) query start 0.12 (s) , query stop 16.66 (s) 
+Matches 24 (id) Filtered hits: 520 (#) query start 0.12 (s) , query stop 16.66 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/23.wav ; 0.120 ; 16.656 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/23.wav ; 23 ; 0.120 ; 16.656 ; 520 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/23.wav ; 0.120 ; 16.656 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/24.wav ; 24 ; 0.120 ; 16.656 ; 520 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 23 (id) Filtered hits: 520 (#) query start 0.12 (s) , query stop 16.66 (s) 
+Matches 24 (id) Filtered hits: 520 (#) query start 0.12 (s) , query stop 16.66 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/24.wav ; 0.120 ; 16.656 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/23.wav ; 23 ; 0.120 ; 16.656 ; 520 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/24.wav ; 0.120 ; 16.656 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/24.wav ; 24 ; 0.120 ; 16.656 ; 520 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 25 (id) Filtered hits: 380 (#) query start 0.12 (s) , query stop 22.50 (s) 
+Matches 26 (id) Filtered hits: 376 (#) query start 0.12 (s) , query stop 22.50 (s) 
+Matches 27 (id) Filtered hits: 247 (#) query start 10.16 (s) , query stop 22.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/25.wav ; 0.120 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/25.wav ; 25 ; 0.120 ; 22.504 ; 380 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/25.wav ; 0.120 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/26.wav ; 26 ; 0.120 ; 22.504 ; 376 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/25.wav ; 10.160 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/27.wav ; 27 ; 0.160 ; 12.504 ; 247 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 25 (id) Filtered hits: 376 (#) query start 0.12 (s) , query stop 22.50 (s) 
+Matches 26 (id) Filtered hits: 383 (#) query start 0.12 (s) , query stop 22.50 (s) 
+Matches 27 (id) Filtered hits: 250 (#) query start 10.16 (s) , query stop 22.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/26.wav ; 0.120 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/26.wav ; 26 ; 0.120 ; 22.504 ; 383 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/26.wav ; 0.120 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/25.wav ; 25 ; 0.120 ; 22.504 ; 376 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/26.wav ; 10.160 ; 22.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/27.wav ; 27 ; 0.160 ; 12.504 ; 250 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 25 (id) Filtered hits: 247 (#) query start 0.16 (s) , query stop 12.50 (s) 
+Matches 26 (id) Filtered hits: 250 (#) query start 0.16 (s) , query stop 12.50 (s) 
+Matches 27 (id) Filtered hits: 288 (#) query start 0.16 (s) , query stop 14.06 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/27.wav ; 0.160 ; 14.064 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/27.wav ; 27 ; 0.160 ; 14.064 ; 288 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/27.wav ; 0.160 ; 12.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/26.wav ; 26 ; 10.160 ; 22.504 ; 250 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/27.wav ; 0.160 ; 12.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/25.wav ; 25 ; 10.160 ; 22.504 ; 247 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 28 (id) Filtered hits: 394 (#) query start 0.76 (s) , query stop 16.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/28.wav ; 0.760 ; 16.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/28.wav ; 28 ; 0.760 ; 16.496 ; 394 ; 1.000 % ; 1.000 %; 0.94
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 29 (id) Filtered hits: 310 (#) query start 0.11 (s) , query stop 14.65 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/29.wav ; 0.112 ; 14.648 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/29.wav ; 29 ; 0.112 ; 14.648 ; 310 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 1 (id) Filtered hits: 342 (#) query start 0.11 (s) , query stop 11.63 (s) 
+Matches 2 (id) Filtered hits: 347 (#) query start 0.11 (s) , query stop 12.57 (s) 
+Matches 3 (id) Filtered hits: 459 (#) query start 0.11 (s) , query stop 15.03 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/3.wav ; 0.112 ; 15.032 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/3.wav ; 3 ; 0.112 ; 15.032 ; 459 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/3.wav ; 0.112 ; 12.568 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/2.wav ; 2 ; 0.112 ; 12.568 ; 347 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/3.wav ; 0.112 ; 11.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/1.wav ; 1 ; 10.112 ; 21.632 ; 342 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 30 (id) Filtered hits: 384 (#) query start 0.30 (s) , query stop 19.61 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/30.wav ; 0.296 ; 19.608 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/somepeople/30.wav ; 30 ; 0.296 ; 19.608 ; 384 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 31 (id) Filtered hits: 656 (#) query start 0.10 (s) , query stop 21.84 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/31.wav ; 0.096 ; 21.840 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/31.wav ; 31 ; 0.096 ; 21.840 ; 656 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 32 (id) Filtered hits: 949 (#) query start 0.11 (s) , query stop 17.52 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/32.wav ; 0.112 ; 17.520 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/32.wav ; 32 ; 0.112 ; 17.520 ; 949 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 33 (id) Filtered hits: 349 (#) query start 0.10 (s) , query stop 14.30 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/33.wav ; 0.096 ; 14.304 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/33.wav ; 33 ; 0.096 ; 14.304 ; 349 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 34 (id) Filtered hits: 642 (#) query start 0.26 (s) , query stop 20.63 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/34.wav ; 0.256 ; 20.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/34.wav ; 34 ; 0.256 ; 20.632 ; 642 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 35 (id) Filtered hits: 1043 (#) query start 0.10 (s) , query stop 14.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/35.wav ; 0.096 ; 14.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/35.wav ; 35 ; 0.096 ; 14.496 ; 1043 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 36 (id) Filtered hits: 800 (#) query start 0.24 (s) , query stop 14.60 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/36.wav ; 0.240 ; 14.600 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/36.wav ; 36 ; 0.240 ; 14.600 ; 800 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 37 (id) Filtered hits: 547 (#) query start 0.16 (s) , query stop 18.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/37.wav ; 0.160 ; 18.504 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/37.wav ; 37 ; 0.160 ; 18.504 ; 547 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 38 (id) Filtered hits: 1473 (#) query start 0.18 (s) , query stop 21.53 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/38.wav ; 0.176 ; 21.528 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/38.wav ; 38 ; 0.176 ; 21.528 ; 1473 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 39 (id) Filtered hits: 684 (#) query start 1.19 (s) , query stop 21.13 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/39.wav ; 1.192 ; 21.128 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/39.wav ; 39 ; 1.192 ; 21.128 ; 684 ; 1.000 % ; 1.000 %; 0.95
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 4 (id) Filtered hits: 532 (#) query start 1.02 (s) , query stop 20.71 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/4.wav ; 1.024 ; 20.712 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/4.wav ; 4 ; 1.024 ; 20.712 ; 532 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 40 (id) Filtered hits: 839 (#) query start 0.10 (s) , query stop 20.54 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/40.wav ; 0.096 ; 20.536 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/40.wav ; 40 ; 0.096 ; 20.536 ; 839 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 41 (id) Filtered hits: 549 (#) query start 0.15 (s) , query stop 19.43 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/41.wav ; 0.152 ; 19.432 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/41.wav ; 41 ; 0.152 ; 19.432 ; 549 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 42 (id) Filtered hits: 944 (#) query start 0.19 (s) , query stop 17.58 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/42.wav ; 0.192 ; 17.584 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/42.wav ; 42 ; 0.192 ; 17.584 ; 944 ; 1.000 % ; 1.000 %; 0.94
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 43 (id) Filtered hits: 622 (#) query start 0.22 (s) , query stop 14.62 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/43.wav ; 0.216 ; 14.624 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/43.wav ; 43 ; 0.216 ; 14.624 ; 622 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 44 (id) Filtered hits: 736 (#) query start 1.08 (s) , query stop 22.58 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/44.wav ; 1.080 ; 22.584 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/44.wav ; 44 ; 1.080 ; 22.584 ; 736 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 45 (id) Filtered hits: 666 (#) query start 0.10 (s) , query stop 17.63 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/45.wav ; 0.104 ; 17.632 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/45.wav ; 45 ; 0.104 ; 17.632 ; 666 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 46 (id) Filtered hits: 819 (#) query start 0.51 (s) , query stop 24.04 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/46.wav ; 0.512 ; 24.040 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/46.wav ; 46 ; 0.512 ; 24.040 ; 819 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 47 (id) Filtered hits: 575 (#) query start 0.23 (s) , query stop 21.23 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/47.wav ; 0.232 ; 21.232 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/47.wav ; 47 ; 0.232 ; 21.232 ; 575 ; 1.000 % ; 1.000 %; 1.05
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 48 (id) Filtered hits: 1051 (#) query start 0.16 (s) , query stop 16.61 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/48.wav ; 0.160 ; 16.608 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/48.wav ; 48 ; 0.160 ; 16.608 ; 1051 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 49 (id) Filtered hits: 675 (#) query start 0.12 (s) , query stop 19.35 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/49.wav ; 0.120 ; 19.352 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/49.wav ; 49 ; 0.120 ; 19.352 ; 675 ; 1.000 % ; 1.000 %; 0.95
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 5 (id) Filtered hits: 709 (#) query start 0.31 (s) , query stop 13.94 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/5.wav ; 0.312 ; 13.944 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/5.wav ; 5 ; 0.312 ; 13.944 ; 709 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 50 (id) Filtered hits: 532 (#) query start 0.22 (s) , query stop 20.81 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/50.wav ; 0.216 ; 20.808 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/50.wav ; 50 ; 0.216 ; 20.808 ; 532 ; 1.000 % ; 1.000 %; 0.95
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 51 (id) Filtered hits: 705 (#) query start 0.86 (s) , query stop 20.42 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/51.wav ; 0.856 ; 20.424 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/51.wav ; 51 ; 0.856 ; 20.424 ; 705 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 52 (id) Filtered hits: 789 (#) query start 0.54 (s) , query stop 19.66 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/52.wav ; 0.536 ; 19.664 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/52.wav ; 52 ; 0.536 ; 19.664 ; 789 ; 1.000 % ; 1.000 %; 0.95
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 53 (id) Filtered hits: 602 (#) query start 0.15 (s) , query stop 15.33 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/53.wav ; 0.152 ; 15.328 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/53.wav ; 53 ; 0.152 ; 15.328 ; 602 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 54 (id) Filtered hits: 958 (#) query start 0.71 (s) , query stop 21.37 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/54.wav ; 0.712 ; 21.368 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/54.wav ; 54 ; 0.712 ; 21.368 ; 958 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 55 (id) Filtered hits: 618 (#) query start 0.10 (s) , query stop 14.62 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/55.wav ; 0.104 ; 14.624 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/55.wav ; 55 ; 0.104 ; 14.624 ; 618 ; 1.000 % ; 1.000 %; 0.93
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 56 (id) Filtered hits: 471 (#) query start 0.27 (s) , query stop 22.46 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/56.wav ; 0.272 ; 22.464 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/56.wav ; 56 ; 0.272 ; 22.464 ; 471 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 57 (id) Filtered hits: 482 (#) query start 0.14 (s) , query stop 16.66 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/57.wav ; 0.136 ; 16.656 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/57.wav ; 57 ; 0.136 ; 16.656 ; 482 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 58 (id) Filtered hits: 948 (#) query start 0.30 (s) , query stop 23.50 (s) 
+Matches 59 (id) Filtered hits: 539 (#) query start 10.12 (s) , query stop 23.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/58.wav ; 0.304 ; 23.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/58.wav ; 58 ; 0.304 ; 23.496 ; 948 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/58.wav ; 10.120 ; 23.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/59.wav ; 59 ; 0.120 ; 13.496 ; 539 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 58 (id) Filtered hits: 539 (#) query start 0.12 (s) , query stop 13.50 (s) 
+Matches 59 (id) Filtered hits: 630 (#) query start 0.12 (s) , query stop 15.50 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/59.wav ; 0.120 ; 15.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/59.wav ; 59 ; 0.120 ; 15.496 ; 630 ; 1.000 % ; 1.000 %; 1.00
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/59.wav ; 0.120 ; 13.496 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/58.wav ; 58 ; 10.120 ; 23.496 ; 539 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 6 (id) Filtered hits: 665 (#) query start 0.11 (s) , query stop 18.64 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/6.wav ; 0.112 ; 18.640 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/6.wav ; 6 ; 0.112 ; 18.640 ; 665 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 60 (id) Filtered hits: 379 (#) query start 0.20 (s) , query stop 19.28 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/60.wav ; 0.200 ; 19.280 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/60.wav ; 60 ; 0.200 ; 19.280 ; 379 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 61 (id) Filtered hits: 527 (#) query start 0.26 (s) , query stop 15.44 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/61.wav ; 0.256 ; 15.440 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/61.wav ; 61 ; 0.256 ; 15.440 ; 527 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 62 (id) Filtered hits: 1617 (#) query start 0.13 (s) , query stop 22.77 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/62.wav ; 0.128 ; 22.768 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/62.wav ; 62 ; 0.128 ; 22.768 ; 1617 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 7 (id) Filtered hits: 700 (#) query start 1.04 (s) , query stop 24.22 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/7.wav ; 1.040 ; 24.216 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/7.wav ; 7 ; 1.040 ; 24.216 ; 700 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 8 (id) Filtered hits: 831 (#) query start 0.70 (s) , query stop 22.55 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/8.wav ; 0.704 ; 22.552 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/8.wav ; 8 ; 0.704 ; 22.552 ; 831 ; 1.000 % ; 1.000 %; 1.00
+Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
+Matches 9 (id) Filtered hits: 606 (#) query start 0.54 (s) , query stop 22.56 (s) 
+1 ; 1 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/9.wav ; 0.536 ; 22.560 ; /Users/minh/Projects/cs/computational.linguistics/prosody.audio.acquisition/16KHz/wav/muchasidid.txt/9.wav ; 9 ; 0.536 ; 22.560 ; 606 ; 1.000 % ; 1.000 %; 1.00

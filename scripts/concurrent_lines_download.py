@@ -6,8 +6,8 @@ The downloaded segments are saved to the output directory and then resampled.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from download_segment import download_youtube_segment
-from resample import resample
+from scripts.download_segment import download_youtube_segment
+from scripts.resample import resample
 
 
 SEPARATORS = [
@@ -23,8 +23,7 @@ def separate_by_separators(line, sep):
         line = line[index+len(v):]
     yield line
 
-def concurrent_lines_download(lines, out: Path, resampled_out: Path):
-    out.mkdir(parents=True, exist_ok=True)
+def concurrent_lines_download(lines, resampled_out: Path):
     resampled_out.mkdir(parents=True, exist_ok=True)
 
     with ThreadPoolExecutor(max_workers=4) as executor:
@@ -38,7 +37,7 @@ def concurrent_lines_download(lines, out: Path, resampled_out: Path):
                         video_url=f"https://www.youtube.com/watch?v={code}",
                         start_time=int(start),
                         end_time=int(end),
-                        output=str(out / str(i)),
+                        output=str(resampled_out / str(i)),
                     )
                 )
     
@@ -46,5 +45,5 @@ def concurrent_lines_download(lines, out: Path, resampled_out: Path):
                 future.result()
             
 
-    for i in out.glob("*.wav"):
+    for i in resampled_out.glob("*.wav"):
         resample(i, resampled_out)

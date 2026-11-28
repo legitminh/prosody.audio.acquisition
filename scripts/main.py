@@ -1,6 +1,6 @@
 from time import time
 from pathlib import Path
-from urls_to_resampled_wav_pipeline import urls_to_resampled_wav_pipeline
+from scripts.pipeline.urls_to_resampled_wav_pipeline import urls_to_resampled_wav_pipeline
 
 #source file
 DIR_URLS = Path("urls")
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     #     DIR_WAV / title,
     #     DIR_RESAMPLED / title
     # )
-    from query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
+    from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
     query_to_resampled_wav_pipeline(
         query="object",
         out=DIR_WAV / title,
