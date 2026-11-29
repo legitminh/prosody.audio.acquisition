@@ -4,7 +4,9 @@ Uses hand-written Olaf output and empty placeholder wavs, so no tools are needed
 """
 import pytest
 
+from scripts.identify_duplicates_from_olaf_out import identify_duplicates_from_olaf_out
 from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
+from scripts.removal import Removal
 from tests.helpers import olaf_match, olaf_record, write_olaf_output
 
 
@@ -129,3 +131,38 @@ def test_never_deletes_files_outside_the_result_folder(tmp_path, wavs):
 
     assert remove_duplicates_from_olaf_out(out) == []
     assert other.exists()
+
+
+def test_identify_pairs_each_duplicate_with_the_kept_file_and_deletes_nothing(tmp_path, wavs):
+    a, b, c = wavs("a.wav", "b.wav", "c.wav")
+    out = write_olaf_output(tmp_path / "r.json", [
+        olaf_record(a, 20.0, [olaf_match(b, (0, 20)), olaf_match(c, (0, 20))]),
+        olaf_record(b, 20.0, [olaf_match(a, (0, 20))]),
+    ])
+
+    removals = identify_duplicates_from_olaf_out(out)
+
+    assert removals == [Removal(b, a), Removal(c, a)]
+    assert all(p.exists() for p in (a, b, c))
+
+
+def test_identify_points_a_chain_at_the_file_that_survives(tmp_path, wavs):
+    # a removes b; later c removes a (c -> a passes the threshold, a -> c did not)
+    a, b, c = wavs("a.wav", "b.wav", "c.wav")
+    out = write_olaf_output(tmp_path / "r.json", [
+        olaf_record(a, 20.0, [olaf_match(b, (0, 20)), olaf_match(c, (0, 8))]),
+        olaf_record(c, 10.0, [olaf_match(a, (0, 8))]),
+    ])
+
+    removals = identify_duplicates_from_olaf_out(out)
+
+    assert removals == [Removal(b, c), Removal(a, c)]
+    assert not {r.kept for r in removals} & {r.removed for r in removals}
+
+
+def test_fake_remove_deletes_nothing(tmp_path, wavs):
+    a, b = wavs("a.wav", "b.wav")
+    out = write_olaf_output(tmp_path / "r.json", [olaf_record(a, 20.0, [olaf_match(b, (0, 20))])])
+
+    assert remove_duplicates_from_olaf_out(out, fake_remove=True) == [b]
+    assert b.exists()

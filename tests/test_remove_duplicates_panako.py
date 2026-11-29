@@ -4,7 +4,9 @@ Uses hand-written Panako output and short placeholder wavs, so no tools are need
 """
 import pytest
 
-from scripts.remove_duplicates_from_panako_out import read_panako_rows, remove_duplicates_from_panako_out
+from scripts.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out, read_panako_rows
+from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
+from scripts.removal import Removal
 from tests.helpers import panako_row, write_panako_output, write_silence_wav
 
 
@@ -157,3 +159,42 @@ def test_match_on_removed_exact_copy_counts_for_its_twin(tmp_path, wavs):
 
     assert remove_duplicates_from_panako_out(out) == [a, copy]
     assert fast.exists()
+
+
+def test_identify_pairs_each_duplicate_with_the_kept_file_and_deletes_nothing(tmp_path, wavs):
+    a, fast = wavs("0.wav", "2.wav")
+    copy = tmp_path / "1.wav"
+    copy.write_bytes(a.read_bytes())
+    out = write_panako_output(tmp_path / "r.csv", [
+        panako_row(a, (1, 18), fast, (1, 16.4), index=1),
+    ])
+
+    removals = identify_duplicates_from_panako_out(out)
+
+    assert removals == [Removal(copy, a), Removal(fast, a)]
+    assert all(p.exists() for p in (a, copy, fast))
+
+
+def test_identify_points_a_chain_at_the_file_that_survives(tmp_path, wavs):
+    # 0 removes 1; later 2 (short) removes 0, so 1's kept file is 2
+    a, b = wavs("0.wav", "1.wav")
+    (short,) = wavs("2.wav", seconds=10.0)
+    out = write_panako_output(tmp_path / "r.csv", [
+        panako_row(a, (0, 20), b, index=1),
+        panako_row(a, (0, 8), short, index=1),
+        panako_row(short, (0, 8), a, index=3),
+    ])
+
+    removals = identify_duplicates_from_panako_out(out)
+
+    assert removals == [Removal(b, short), Removal(a, short)]
+    assert remove_duplicates_from_panako_out(out) == [a, b]
+    assert short.exists()
+
+
+def test_fake_remove_deletes_nothing(tmp_path, wavs):
+    a, b = wavs("a.wav", "b.wav")
+    out = write_panako_output(tmp_path / "r.csv", [panako_row(a, (0.9, 18.2), b)])
+
+    assert remove_duplicates_from_panako_out(out, fake_remove=True) == [b]
+    assert b.exists()

@@ -1,4 +1,5 @@
-Processing 2 queries on 4 seperate threads.
+Processing 3 queries on 4 seperate threads.
 Index; Total ; Query path;Query start (s);Query stop (s); Match path;Match id; Match start (s); Match stop (s); Match score; Time factor (%); Frequency factor(%); Seconds with match (%)
-2 ; 2 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/1 copy.wav ; 0.995 ; 20.659 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/1 copy.wav ; 670179072 ; 0.995 ; 20.659 ; 359 ; 1.000 % ; 1.000 %; 1.00
-1 ; 2 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy.wav ; 1.019 ; 19.763 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy.wav ; 600677582 ; 1.019 ; 19.763 ; 201 ; 1.000 % ; 1.000 %; 0.95
+2 ; 3 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy.wav ; 1.019 ; 19.763 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy 2.wav ; 600677582 ; 1.019 ; 19.763 ; 221 ; 1.000 % ; 1.000 %; 0.95
+1 ; 3 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy 2.wav ; 1.019 ; 19.763 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/0 copy 2.wav ; 600677582 ; 1.019 ; 19.763 ; 221 ; 1.000 % ; 1.000 %; 0.95
+3 ; 3 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/1 copy.wav ; 0.995 ; 20.659 ; /Users/minh/Projects/swe/computational.linguistics/prosody.audio.acquisition/16KHz/wav/object/1 copy.wav ; 670179072 ; 0.995 ; 20.659 ; 360 ; 1.000 % ; 1.000 %; 1.00

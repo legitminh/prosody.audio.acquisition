@@ -1,114 +1,24 @@
-import hashlib
-import wave
 from pathlib import Path
 
-from scripts.log import warn
-
-SIMILARITY_THRESHOLD = 0.5
-
-# Columns of a `panako query` result row, separated by ";":
-# index; total; query path; query start; query stop; match path; match id;
-# match start; match stop; match score; time factor; frequency factor; seconds with match
-QUERY_PATH, QUERY_START, QUERY_STOP = 2, 3, 4
-MATCH_PATH, MATCH_START, MATCH_STOP = 5, 7, 8
-COLUMNS = 13
+from scripts.delete_identified_duplicates import delete_identified_duplicates
+from scripts.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out
 
 
-def read_panako_rows(result_path: Path) -> list[list[str]]:
+def remove_duplicates_from_panako_out(result_path: Path, fake_remove = False) -> list[Path]:
     """
-    The match rows of `panako query` output, skipping its banner, header and
-    the rows of queries that matched nothing (match path "null").
-    """
-    rows = []
-    for line in result_path.read_text(encoding="utf-8").splitlines():
-        fields = [field.strip() for field in line.split(";")]
-        if len(fields) != COLUMNS or not fields[0].isdigit():
-            continue
-        if fields[MATCH_PATH] == "null":
-            continue
-        rows.append(fields)
-    # Panako answers queries in parallel; put them back in input (file) order
-    return sorted(rows, key=lambda fields: int(fields[0]))
-
-
-def duration_seconds(path: Path) -> float:
-    with wave.open(str(path)) as w:
-        return w.getnframes() / w.getframerate()
-
-
-def remove_duplicates_from_panako_out(result_path: Path) -> list[Path]:
-    """
-    Read Panako's query output and remove duplicate WAV files.
-
-    A match counts when it spans at least SIMILARITY_THRESHOLD of the query
-    clip; the query is kept and the matched clip is deleted. Queries are
-    handled in file order, so the first clip of each group survives. Panako reports
-    sped-up or slowed-down copies too, so those are removed like exact ones.
-
-    Panako identifies audio by a hash of the file, so byte-identical files are
-    stored once and can't match each other. Those are found here by hashing.
+    Read Panako's query output and remove duplicate WAV files, including
+    sped-up, slowed-down and byte-identical copies.
+    With fake_remove, nothing is deleted and the files that would be are returned.
 
     Only files in the same folder as result_path are ever deleted.
-    Returns a list of removed file paths.
+    Returns a sorted list of removed file paths.
     """
-    folder = result_path.parent.resolve()
-    removed = set()
-
-    # Byte-identical copies: keep the first by name. Panako may report any of
-    # them as the match, so each removed copy stands for the one that was kept.
-    first_by_hash = {}
-    kept_twin = {}
-    for path in sorted(folder.glob("*.wav")):
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest in first_by_hash:
-            path.unlink()
-            removed.add(path)
-            kept_twin[path] = first_by_hash[digest]
-        else:
-            first_by_hash[digest] = path
-
-    durations = {}
-    for row in read_panako_rows(result_path):
-        query = Path(row[QUERY_PATH]).resolve()
-        query = kept_twin.get(query, query)
-        reference = Path(row[MATCH_PATH]).resolve()
-        reference = kept_twin.get(reference, reference)
-
-        if query in removed or not query.is_file():
-            continue
-
-        if reference == query:
-            continue
-
-        if reference in removed or not reference.is_file():
-            continue
-
-        if reference.parent != folder:
-            continue
-
-        if query not in durations:
-            try:
-                durations[query] = duration_seconds(query)
-            except (wave.Error, EOFError) as e:
-                warn(f"could not read the duration of {query.name}: {e}")
-                durations[query] = 0.0
-        duration = durations[query]
-
-        if duration <= 0:
-            continue
-
-        matched_duration = min(
-            float(row[QUERY_STOP]) - float(row[QUERY_START]),
-            float(row[MATCH_STOP]) - float(row[MATCH_START]),
-        )
-
-        if matched_duration / duration >= SIMILARITY_THRESHOLD:
-            reference.unlink()
-            removed.add(reference)
-
-    return sorted(removed)
+    removals = identify_duplicates_from_panako_out(result_path)
+    if fake_remove:
+        return sorted(removal.removed for removal in removals)
+    return delete_identified_duplicates(removals)
 
 if __name__ == "__main__":
     from scripts.constants import PANAKO_DEDUPLICATION_RESULT_FILE_NAME
     panako_out_path = Path("16KHz/wav/object") / PANAKO_DEDUPLICATION_RESULT_FILE_NAME
-    remove_duplicates_from_panako_out(panako_out_path)
+    remove_duplicates_from_panako_out(panako_out_path, fake_remove=True)

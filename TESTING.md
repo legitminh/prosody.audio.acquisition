@@ -14,7 +14,7 @@ uv run pytest              # offline tests, about 20 seconds (mostly Panako's JV
 Expected result:
 
 ```
-73 passed, 2 deselected
+87 passed, 2 deselected
 ```
 
 **deselected** means the two network tests, which are off by default.
@@ -25,9 +25,10 @@ Expected result:
 |---|---|---|
 | `test_url_sourcing.py` | Filmot search: URL and clip-window math, exact-phrase query, date filter, one clip per video, skipping bad hits, response shapes, pagination, argument validation, API key loading | nothing (HTTP is faked) |
 | `test_concurrent_lines_download.py` | Parsing embed URLs, concurrent download → `N.wav` → resample, failed clips skipped and reported, repeated warnings printed once, only this run's clips resampled, blank lines skipped | nothing (yt-dlp and sox are faked) |
-| `test_remove_duplicates_panako.py` | Reading Panako's query output: header and no-match rows skipped, speed-changed matches removed, byte-identical copies removed by hash, first clip of each group survives whatever order the threads answer in, 50% threshold boundary, nothing deleted outside the folder, unreadable clips skipped with a warning | nothing (hand-written Panako output) |
+| `test_delete_identified_duplicates.py` | The shared `Removal(removed, kept)` type: re-pointing chains to the surviving file and rejecting cycles. The deleter: deletes only `removed` files, refuses a file marked both removed and kept, and skips a removal whose kept file is missing | nothing |
+| `test_remove_duplicates_panako.py` | Panako identify and remove. Identify returns `Removal` pairs and deletes nothing, re-points chains, `fake_remove` works. Reading Panako's query output: header and no-match rows skipped, speed-changed matches removed, byte-identical copies removed by hash, first clip of each group survives whatever order the threads answer in, 50% threshold boundary, nothing deleted outside the folder, unreadable clips skipped with a warning | nothing (hand-written Panako output) |
 | `test_panako_integration.py` | Real Panako with `STRATEGY=PANAKO`: finds copies played 10% faster or slower, ignores unrelated clips, leaves the database empty afterwards, clears it between folders, reports failures with the log path. Full dedup pipeline with only search and download faked: exact, sped-up and slowed-down copies collapse to one clip each | `panako` (with `~/.panako/panako.jar`), `sox` |
-| `test_remove_duplicates.py` | Reading Olaf's JSON: keep one clip per duplicate group, 50% threshold boundary, short overlaps kept, self matches and missing files ignored, nothing deleted outside the folder | nothing (hand-written Olaf output) |
+| `test_remove_duplicates.py` | Olaf identify and remove (same identify, chain and `fake_remove` checks as Panako). Reading Olaf's JSON: keep one clip per duplicate group, 50% threshold boundary, short overlaps kept, self matches and missing files ignored, nothing deleted outside the folder | nothing (hand-written Olaf output) |
 | `test_pipelines.py` | How each pipeline chains the steps, deleting `dedup_results.json` at the end, the summary line, empty folders, `scripts/main.py` | nothing (all steps faked) |
 | `test_integration.py` | Real `sox` resampling (rate, channels, in-place overwrite). Real `olaf dedup` plus the Olaf remover on synthetic noise clips, with the index cleared between folders | `sox`, `olaf` |
 | `test_network.py` | One live Filmot search, plus a real download and resample of one clip (checks it is exactly 16 s) | `FILMOTAPI_KEY` in `.env`, internet, `ffmpeg`, `sox` |

@@ -15,7 +15,7 @@ Duplicates are found with **Panako 2.1** using its `PANAKO` strategy. It still m
 | 2. Download | `scripts/concurrent_lines_download.py`, `scripts/download_segment.py` | Downloads each clip's audio with the project's yt-dlp (`python -m yt_dlp`), 4 at a time, as `0.wav`, `1.wav`, … in the output folder. Cuts are exact and existing files are overwritten. A failed clip is reported and skipped. |
 | 3. Resample | `scripts/resample.py` | Converts the clips downloaded in this run, in place, to mono, 16 kHz, −3 dB using `sox`. A clip that fails is deleted and reported. |
 | 4. Find duplicates | `scripts/panako_find_duplicates.py` | Clears Panako's database (`panako clear`), runs `panako store` on every clip and then `panako query` on every clip, all with `STRATEGY=PANAKO`. Writes the query output to `<folder>/dedup_results.csv`, then clears the database again. |
-| 5. Remove duplicates | `scripts/remove_duplicates_from_panako_out.py` | Deletes byte-identical copies first; Panako stores identical files only once, so it can't match them against each other. Then it reads the CSV in file order: when a match spans at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. The first clip of each group survives. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.csv`. |
+| 5. Remove duplicates | `scripts/remove_duplicates_from_panako_out.py` = `identify_duplicates_from_panako_out.py` then `delete_identified_duplicates.py` | **Identify** returns a list of `Removal(removed, kept)` pairs without touching any file, and **delete** removes each `removed` file. Identify marks byte-identical copies first; Panako stores identical files only once, so it can't match them against each other. Then it reads the CSV in file order: when a match spans at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. The first clip of each group survives. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.csv`. |
 
 Pipelines that chain these steps live in `scripts/pipeline/`:
 
@@ -127,6 +127,19 @@ remove_duplicates_from_panako_out(panako_find_duplicates(Path("16KHz/wav/object"
 '
 ```
 
+To see what would be removed without deleting anything, call identify on its own:
+
+```sh
+uv run python -c '
+from pathlib import Path
+from scripts.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out
+for r in identify_duplicates_from_panako_out(Path("16KHz/wav/object/dedup_results.csv")):
+    print(r.removed.name, "duplicates", r.kept.name)
+'
+```
+
+`remove_duplicates_from_panako_out(path, fake_remove=True)` also deletes nothing and returns the files it would delete. `kept` is always a file that survives. If a clip removed a duplicate and was later removed itself, its duplicates are re-pointed to the clip that survives.
+
 The Olaf equivalent is `remove_duplicates_from_olaf_out(olaf_find_duplicates(d))`, from the two Olaf modules. It writes `dedup_results.json`.
 
 `uv run python -m scripts.main` runs the download-only pipeline for the query `object`.
@@ -135,6 +148,6 @@ The Olaf equivalent is `remove_duplicates_from_olaf_out(olaf_find_duplicates(d))
 
 - **Re-running into the same folder** overwrites clips `0.wav`…`N-1.wav`. Higher-numbered clips from an earlier, larger run are left as they are.
 - **Blank lines in URL files are skipped.** Clips are numbered by their position among the non-blank lines.
-- **Duplicate threshold.** A clip counts as a duplicate only when the match covers at least 50% of the queried clip (`SIMILARITY_THRESHOLD` in `remove_duplicates_from_panako_out.py`). Short shared audio, such as an intro jingle, is kept.
+- **Duplicate threshold.** A clip counts as a duplicate only when the match covers at least 50% of the queried clip (`SIMILARITY_THRESHOLD` in `identify_duplicates_from_panako_out.py`). Short shared audio, such as an intro jingle, is kept.
 - **Speed range.** Panako's defaults match time and pitch factors between 0.8 and 1.2 (`PANAKO_MIN/MAX_TIME_FACTOR`, `PANAKO_MIN/MAX_FREQ_FACTOR`). To widen the range, add those keys to `PANAKO_CONFIG` in `panako_find_duplicates.py`.
 - **Panako needs pitched audio.** It fingerprints a constant-Q spectrum between 110 Hz and 7 kHz. Speech and music work, but near-silent clips produce few or no fingerprints and are never matched.

@@ -1,3 +1,6 @@
+"""
+uv run -m scripts.pipeline.query_to_deduplicated_pipeline
+"""
 from pathlib import Path
 
 from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out

@@ -11,7 +11,7 @@ import pytest
 import scripts.panako_find_duplicates as panako_find_duplicates
 import scripts.pipeline.query_to_deduplicated_pipeline as dedup_pipeline
 from scripts.constants import PANAKO_DEDUPLICATION_RESULT_FILE_NAME
-from scripts.remove_duplicates_from_panako_out import read_panako_rows
+from scripts.identify_duplicates_from_panako_out import read_panako_rows
 from tests.helpers import change_speed, make_melody_wav, requires_panako, requires_sox
 
 pytestmark = [pytest.mark.integration, requires_panako, requires_sox]
