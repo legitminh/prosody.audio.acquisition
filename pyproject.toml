@@ -10,3 +10,17 @@ dependencies = [
     "tqdm>=4.70.1",
     "yt-dlp>=2026.10.26",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not network'"
+markers = [
+    "integration: needs local tools (sox, olaf) but no network",
+    "network: hits Filmot and YouTube; run with -m network",
+]
