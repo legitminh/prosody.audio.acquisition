@@ -3,17 +3,19 @@
 The pipeline turns a phrase into a folder of 16 kHz mono WAV clips where the phrase is spoken, with repeated clips removed.
 
 ```
-query ──► Filmot search ──► YouTube clip URLs ──► yt-dlp download ──► sox resample ──► olaf dedup ──► delete duplicates
-         url_sourcing.py                     concurrent_lines_download.py         olaf_find_duplicates.py  remove_duplicates_from_olaf_out.py
+query ──► Filmot search ──► YouTube clip URLs ──► yt-dlp download ──► sox resample ──► Panako dedup ──► delete duplicates
+         url_sourcing.py                     concurrent_lines_download.py         panako_find_duplicates.py  remove_duplicates_from_panako_out.py
 ```
+
+Duplicates are found with **Panako 2.1** using its `PANAKO` strategy. It still matches a clip when a re-upload was sped up or slowed down, by up to ±20% in tempo and pitch. The older Olaf step (`olaf_find_duplicates.py`, `remove_duplicates_from_olaf_out.py`) is still in the repo but not used by the pipeline.
 
 | Step | Module | What it does |
 |---|---|---|
 | 1. Search | `scripts/url_sourcing.py` | Asks the Filmot subtitle search API for `n` distinct videos whose subtitles contain the exact phrase. For each video it takes the first hit and builds an embed URL that starts 3 s before the phrase and runs 16 s: `https://www.youtube.com/embed/<id>?start=S&end=S+16`. |
 | 2. Download | `scripts/concurrent_lines_download.py`, `scripts/download_segment.py` | Downloads each clip's audio with the project's yt-dlp (`python -m yt_dlp`), 4 at a time, as `0.wav`, `1.wav`, … in the output folder. Cuts are exact and existing files are overwritten. A failed clip is reported and skipped. |
 | 3. Resample | `scripts/resample.py` | Converts the clips downloaded in this run, in place, to mono, 16 kHz, −3 dB using `sox`. A clip that fails is deleted and reported. |
-| 4. Find duplicates | `scripts/olaf_find_duplicates.py` | Clears Olaf's index (`olaf clear -f`), then runs `olaf dedup --format json <folder>` and writes the result to `<folder>/dedup_results.json`. |
-| 5. Remove duplicates | `scripts/remove_duplicates_from_olaf_out.py` | Reads that JSON. When a matched span covers at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. A group of copies ends up as one file. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.json`. |
+| 4. Find duplicates | `scripts/panako_find_duplicates.py` | Clears Panako's database (`panako clear`), runs `panako store` on every clip and then `panako query` on every clip, all with `STRATEGY=PANAKO`. Writes the query output to `<folder>/dedup_results.csv`, then clears the database again. |
+| 5. Remove duplicates | `scripts/remove_duplicates_from_panako_out.py` | Deletes byte-identical copies first; Panako stores identical files only once, so it can't match them against each other. Then it reads the CSV in file order: when a match spans at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. The first clip of each group survives. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.csv`. |
 
 Pipelines that chain these steps live in `scripts/pipeline/`:
 
@@ -31,14 +33,20 @@ Pipelines that chain these steps live in `scripts/pipeline/`:
    ```sh
    brew install sox ffmpeg   # yt-dlp comes from the Python dependencies
    ```
-3. Build and install Olaf, following the notes at the top of `scripts/olaf_find_duplicates.py`:
+3. Install **Panako 2.1**, the deduplication engine the pipeline uses ([github.com/JorenSix/Panako](https://github.com/JorenSix/Panako)):
    ```sh
-   git clone https://github.com/JorenSix/Olaf && cd Olaf
-   uv tool install ziglang==0.16.0
-   uvx --from ziglang==0.16.0 python-zig build -Doptimize=ReleaseFast
-   sudo make install
-   olaf --help   # check that it is on PATH
+   brew install openjdk lmdb          # Java 17+ and the LMDB library Panako stores fingerprints in
+   git clone --depth 1 https://github.com/JorenSix/Panako.git && cd Panako
+   ./gradlew shadowJar                # build the jar
+   ./gradlew install                  # copy it and a default config to ~/.panako
+   sudo cp resources/defaults/panako /usr/local/bin
+   panako configuration | head        # check that it runs
    ```
+   - **LMDB library path.** Java has to find the LMDB library. The pipeline adds `-Djava.library.path=/opt/homebrew/opt/lmdb/lib` (or `/usr/local/opt/lmdb/lib`) to `JAVA_TOOL_OPTIONS` automatically. If your LMDB is somewhere else, set `LMDB_LIBRARY_PATH=/path/to/lmdb/lib` in your environment. To run `panako` by hand, export the same `JAVA_TOOL_OPTIONS`.
+   - **Strategy.** You don't need to edit `~/.panako/config.properties`. The pipeline always passes `STRATEGY=PANAKO`, even if the file says `STRATEGY=OLAF`.
+   - **Errors.** The `panako` launcher writes Java's errors to `~/.panako/log/panako_stderr.log`. If the pipeline says `panako ... failed`, look there.
+
+   *(Optional)* Olaf is only needed for the old Olaf scripts. Install it following the notes at the top of `scripts/olaf_find_duplicates.py`.
 4. Create `.env` in the repo root:
    ```sh
    cp .env_example .env
@@ -75,7 +83,8 @@ The terminal shows one progress bar per step, and nothing else except warnings a
 Search: 100%|██████████| 100/100 [00:09<00:00, 10.9video/s]
 Download: 100%|██████████| 100/100 [02:41<00:00, 1.61s/clip]
 Resample: 100%|██████████| 98/98 [00:01<00:00, 80.8clip/s]
-Dedup: 100%|██████████| 98/98 [00:02<00:00, 41.3clip/s]
+Fingerprint: 100%|██████████| 98/98 [00:15<00:00, 6.5clip/s]
+Dedup: 100%|██████████| 98/98 [00:10<00:00, 9.1clip/s]
 Kept 83 clips, removed 15 duplicates in 16KHz/wav/i_am_going_to
 ```
 
@@ -83,7 +92,7 @@ Each distinct warning is printed once, even if it repeats for every clip. Failed
 
 When the run finishes, the output folder holds only the unique clips.
 
-Olaf's index (`~/.olaf/db`) is cleared at the start of every dedup step. It only holds fingerprints for deduplication, so your WAV files are not affected.
+Panako's database (`~/.panako/dbs/panako_db` and `panako_cache`) is cleared before and after every dedup step, so nothing from one run can match the next. It only holds fingerprints, so your WAV files are not affected. Don't run two pipelines at the same time, because they share that database.
 
 ## Run only part of the pipeline
 
@@ -107,18 +116,18 @@ urls_to_resampled_wav_pipeline(Path("urls/object.txt"), Path("wav/object"), Path
 '
 ```
 
-Deduplicate a folder that is already downloaded. This leaves `dedup_results.json` in the folder for inspection:
+Deduplicate a folder that is already downloaded and resampled. This leaves `dedup_results.csv` in the folder for inspection:
 
 ```sh
 uv run python -c '
 from pathlib import Path
-from scripts.olaf_find_duplicates import olaf_find_duplicates, RESULT_NAME
-from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
-d = Path("16KHz/wav/object")
-olaf_find_duplicates(d)
-remove_duplicates_from_olaf_out(d / RESULT_NAME)
+from scripts.panako_find_duplicates import panako_find_duplicates
+from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
+remove_duplicates_from_panako_out(panako_find_duplicates(Path("16KHz/wav/object")))
 '
 ```
+
+The Olaf equivalent is `remove_duplicates_from_olaf_out(olaf_find_duplicates(d))`, from the two Olaf modules. It writes `dedup_results.json`.
 
 `uv run python -m scripts.main` runs the download-only pipeline for the query `object`.
 
@@ -126,4 +135,6 @@ remove_duplicates_from_olaf_out(d / RESULT_NAME)
 
 - **Re-running into the same folder** overwrites clips `0.wav`…`N-1.wav`. Higher-numbered clips from an earlier, larger run are left as they are.
 - **Blank lines in URL files are skipped.** Clips are numbered by their position among the non-blank lines.
-- **Duplicate threshold.** A clip counts as a duplicate only when the match covers at least 50% of the queried clip (`SIMILARITY_THRESHOLD` in `remove_duplicates_from_olaf_out.py`). Short shared audio, such as an intro jingle, is kept.
+- **Duplicate threshold.** A clip counts as a duplicate only when the match covers at least 50% of the queried clip (`SIMILARITY_THRESHOLD` in `remove_duplicates_from_panako_out.py`). Short shared audio, such as an intro jingle, is kept.
+- **Speed range.** Panako's defaults match time and pitch factors between 0.8 and 1.2 (`PANAKO_MIN/MAX_TIME_FACTOR`, `PANAKO_MIN/MAX_FREQ_FACTOR`). To widen the range, add those keys to `PANAKO_CONFIG` in `panako_find_duplicates.py`.
+- **Panako needs pitched audio.** It fingerprints a constant-Q spectrum between 110 Hz and 7 kHz. Speech and music work, but near-silent clips produce few or no fingerprints and are never matched.

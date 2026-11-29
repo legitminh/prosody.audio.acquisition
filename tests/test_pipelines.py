@@ -66,24 +66,24 @@ def test_urls_pipeline_reads_lines_from_file(tmp_path, monkeypatch):
 
 def test_dedup_pipeline_runs_steps_in_order_and_cleans_up(tmp_path, monkeypatch, capsys):
     calls = []
-    result = tmp_path / "dedup_results.json"
+    result = tmp_path / "dedup_results.csv"
 
     def find(d):
-        calls.append(("olaf", d))
+        calls.append(("panako", d))
         result.write_text("")
         return result
 
     monkeypatch.setattr(dedup_pipeline, "query_to_resampled_wav_pipeline",
                         lambda query, out_txt, out, num_videos: calls.append(("download", query, out_txt, out, num_videos)))
-    monkeypatch.setattr(dedup_pipeline, "olaf_find_duplicates", find)
-    monkeypatch.setattr(dedup_pipeline, "remove_duplicates_from_olaf_out",
+    monkeypatch.setattr(dedup_pipeline, "panako_find_duplicates", find)
+    monkeypatch.setattr(dedup_pipeline, "remove_duplicates_from_panako_out",
                         lambda p: calls.append(("remove", p)) or [tmp_path / "9.wav"])
 
     dedup_pipeline.query_to_deduplicated_pipeline("i am going to", 100, tmp_path)
 
     assert calls == [
         ("download", "i am going to", None, tmp_path, 100),
-        ("olaf", tmp_path),
+        ("panako", tmp_path),
         ("remove", result),
     ]
     assert not result.exists()

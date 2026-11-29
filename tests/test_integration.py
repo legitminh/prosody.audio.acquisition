@@ -9,8 +9,7 @@ import wave
 import pytest
 
 import scripts.olaf_find_duplicates as olaf_find_duplicates
-from scripts.olaf_find_duplicates import RESULT_NAME
-import scripts.pipeline.query_to_deduplicated_pipeline as dedup_pipeline
+from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
 from scripts.resample import resample
 from tests.helpers import make_noise_wav, requires_olaf, requires_sox
 
@@ -74,48 +73,19 @@ def test_olaf_finds_copies(tmp_path, olaf_home):
     assert records["1.wav"]["matches"] == []
 
 
-@pytest.fixture
-def fake_download(monkeypatch):
-    """
-    Stand in for Filmot + yt-dlp + sox: the "download" step writes whatever
-    wavs the test put in `planned`.
-    """
-    planned = {}
-
-    def download(query, out_txt, out, num_videos):
-        out.mkdir(parents=True, exist_ok=True)
-        for name, source in planned.items():
-            shutil.copy(source, out / name)
-
-    monkeypatch.setattr(dedup_pipeline, "query_to_resampled_wav_pipeline", download)
-    return planned
-
-
 @requires_olaf
-def test_dedup_pipeline_keeps_one_of_each_clip(tmp_path, olaf_home, fake_download):
+def test_olaf_find_and_remove_keeps_one_of_each_clip(tmp_path, olaf_home):
     a = make_noise_wav(tmp_path / "src" / "a.wav")
     b = make_noise_wav(tmp_path / "src" / "b.wav", kind="pinknoise")
     c = make_noise_wav(tmp_path / "src" / "c.wav", kind="brownnoise")
-    fake_download.update({"0.wav": a, "1.wav": b, "2.wav": a, "3.wav": a, "4.wav": c, "5.wav": b})
-    out = tmp_path / "16KHz" / "q"
+    out = tmp_path / "clips"
+    out.mkdir()
+    for name, source in {"0.wav": a, "1.wav": b, "2.wav": a, "3.wav": a, "4.wav": c, "5.wav": b}.items():
+        shutil.copy(source, out / name)
 
-    dedup_pipeline.query_to_deduplicated_pipeline("q", 6, out)
+    remove_duplicates_from_olaf_out(olaf_find_duplicates.olaf_find_duplicates(out))
 
     assert sorted(p.name for p in out.glob("*.wav")) == ["0.wav", "1.wav", "4.wav"]
-    assert not (out / RESULT_NAME).exists()
-
-
-@requires_olaf
-def test_dedup_pipeline_never_deletes_outside_its_folder(tmp_path, olaf_home, fake_download):
-    shared = make_noise_wav(tmp_path / "src" / "shared.wav")
-    fake_download.update({"0.wav": shared})
-    first, second = tmp_path / "16KHz" / "first", tmp_path / "16KHz" / "second"
-
-    dedup_pipeline.query_to_deduplicated_pipeline("first", 1, first)
-    dedup_pipeline.query_to_deduplicated_pipeline("second", 1, second)
-
-    assert (first / "0.wav").exists()
-    assert (second / "0.wav").exists()
 
 
 @requires_olaf
