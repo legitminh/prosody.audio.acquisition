@@ -1,0 +1,17 @@
+from pathlib import Path
+
+from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
+from scripts.olaf_find_duplicates import olaf_find_duplicates, RESULT_NAME
+from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
+
+
+def query_to_deduplicated_pipeline(query: str, num_videos, out: Path) -> None:
+    query_to_resampled_wav_pipeline(query, None, out, num_videos=num_videos)
+    olaf_find_duplicates(out)
+    remove_duplicates_from_olaf_out(out / RESULT_NAME)
+
+if __name__ == "__main__":
+    query = "I am going to"
+    num_videos = 100
+    out = Path("16KHz/wav/i_am_going_to")
+    query_to_deduplicated_pipeline(query, num_videos, out)

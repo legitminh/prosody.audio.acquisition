@@ -3,7 +3,7 @@ from pathlib import Path
 from scripts.url_sourcing import search_filmot
 import scripts.concurrent_lines_download as concurrent_lines_download
 
-def query_to_resampled_wav_pipeline(query: str, out: Path, out_txt: Path | None, resampled_out: Path, num_videos: int = 10):
+def query_to_resampled_wav_pipeline(query: str, out_txt: Path | None, resampled_out: Path, num_videos: int = 10) -> None:
     """
     Pipeline to convert a query to resampled WAV files.
     1. Search for videos on Filmot based on the query.
@@ -19,4 +19,4 @@ def query_to_resampled_wav_pipeline(query: str, out: Path, out_txt: Path | None,
                 f.write(line + "\n")
     concurrent_lines_download.concurrent_lines_download(lines, resampled_out)
 
-
+    

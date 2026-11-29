@@ -5,6 +5,9 @@ import tempfile
 
 
 def resample(file_path: Path, out: Path) -> None:
+    """
+    resample wav file to 16KHz, mono, and -3dB gain using sox.
+    """
     file_path = Path(file_path)
     out = Path(out)
 
