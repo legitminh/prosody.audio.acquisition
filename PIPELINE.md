@@ -10,10 +10,10 @@ query ──► Filmot search ──► YouTube clip URLs ──► yt-dlp downl
 | Step | Module | What it does |
 |---|---|---|
 | 1. Search | `scripts/url_sourcing.py` | Asks the Filmot subtitle search API for `n` distinct videos whose subtitles contain the exact phrase. For each video it takes the first hit and builds an embed URL that starts 3 s before the phrase and runs 16 s: `https://www.youtube.com/embed/<id>?start=S&end=S+16`. |
-| 2. Download | `scripts/concurrent_lines_download.py`, `scripts/download_segment.py` | Downloads each clip's audio with `yt-dlp -x --audio-format wav --download-sections "*S-E"`, 4 at a time, as `0.wav`, `1.wav`, … in the output folder. |
-| 3. Resample | `scripts/resample.py` | Converts every `*.wav` in the folder in place to mono, 16 kHz, −3 dB using `sox`. |
-| 4. Find duplicates | `scripts/olaf_find_duplicates.py` | Runs `olaf dedup --format json <folder>` and writes the result to `<folder>/dedup_results.json`. |
-| 5. Remove duplicates | `scripts/remove_duplicates_from_olaf_out.py` | Reads that JSON. When a matched span covers at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. A group of copies ends up as one file. |
+| 2. Download | `scripts/concurrent_lines_download.py`, `scripts/download_segment.py` | Downloads each clip's audio with the project's yt-dlp (`python -m yt_dlp`), 4 at a time, as `0.wav`, `1.wav`, … in the output folder. Cuts are exact and existing files are overwritten. A failed clip is reported and skipped. |
+| 3. Resample | `scripts/resample.py` | Converts the clips downloaded in this run, in place, to mono, 16 kHz, −3 dB using `sox`. A clip that fails is deleted and reported. |
+| 4. Find duplicates | `scripts/olaf_find_duplicates.py` | Clears Olaf's index (`olaf clear -f`), then runs `olaf dedup --format json <folder>` and writes the result to `<folder>/dedup_results.json`. |
+| 5. Remove duplicates | `scripts/remove_duplicates_from_olaf_out.py` | Reads that JSON. When a matched span covers at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. A group of copies ends up as one file. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.json`. |
 
 Pipelines that chain these steps live in `scripts/pipeline/`:
 
@@ -29,7 +29,7 @@ Pipelines that chain these steps live in `scripts/pipeline/`:
    ```
 2. Install the command-line tools:
    ```sh
-   brew install sox ffmpeg yt-dlp
+   brew install sox ffmpeg   # yt-dlp comes from the Python dependencies
    ```
 3. Build and install Olaf, following the notes at the top of `scripts/olaf_find_duplicates.py`:
    ```sh
@@ -46,9 +46,8 @@ Pipelines that chain these steps live in `scripts/pipeline/`:
    Then fill in:
    ```
    FILMOTAPI_KEY=<your Filmot API key>
-   FIYOU_PATH=.
    ```
-   `FIYOU_PATH` is not used any more, but `olaf_find_duplicates` refuses to run without it. Any value works.
+5. Optional: install [deno](https://deno.com) (`brew install deno`). Without a JavaScript runtime, yt-dlp prints an "n challenge solving failed" warning and may miss some formats. Downloads still work.
 
 ## Run the full pipeline (query → deduplicated clips)
 
@@ -70,17 +69,21 @@ query_to_deduplicated_pipeline("I am going to", 100, Path("16KHz/wav/i_am_going_
 '
 ```
 
-The output folder then holds the unique clips plus `dedup_results.json`. The script prints a `Removed N.wav (matches M.wav, 97.0%)` line for every deleted clip.
+The terminal shows one progress bar per step, and nothing else except warnings and errors:
 
-### Before each run: clear Olaf's index
-
-Olaf keeps one index for every folder (`~/.olaf/db`). Clips from earlier runs stay in it, so a new run can match them and **delete files in other query folders**. Until the code limits deletions to the output folder, clear the index before each run:
-
-```sh
-olaf clear -f
+```
+Search: 100%|██████████| 100/100 [00:09<00:00, 10.9video/s]
+Download: 100%|██████████| 100/100 [02:41<00:00, 1.61s/clip]
+Resample: 100%|██████████| 98/98 [00:01<00:00, 80.8clip/s]
+Dedup: 100%|██████████| 98/98 [00:02<00:00, 41.3clip/s]
+Kept 83 clips, removed 15 duplicates in 16KHz/wav/i_am_going_to
 ```
 
-The index only holds fingerprints for deduplication; your WAV files are not affected.
+Each distinct warning is printed once, even if it repeats for every clip. Failed clips are printed as `ERROR: download failed for 7.wav: ...`, and the run carries on without them.
+
+When the run finishes, the output folder holds only the unique clips.
+
+Olaf's index (`~/.olaf/db`) is cleared at the start of every dedup step. It only holds fingerprints for deduplication, so your WAV files are not affected.
 
 ## Run only part of the pipeline
 
@@ -104,10 +107,9 @@ urls_to_resampled_wav_pipeline(Path("urls/object.txt"), Path("wav/object"), Path
 '
 ```
 
-Deduplicate a folder that is already downloaded:
+Deduplicate a folder that is already downloaded. This leaves `dedup_results.json` in the folder for inspection:
 
 ```sh
-olaf clear -f
 uv run python -c '
 from pathlib import Path
 from scripts.olaf_find_duplicates import olaf_find_duplicates, RESULT_NAME
@@ -118,12 +120,10 @@ remove_duplicates_from_olaf_out(d / RESULT_NAME)
 '
 ```
 
-`uv run python -m scripts.main` is currently broken. It passes an `out=` argument that `query_to_resampled_wav_pipeline` doesn't accept.
+`uv run python -m scripts.main` runs the download-only pipeline for the query `object`.
 
 ## Things to know
 
-- **Use a new output folder for each query.** Clips are named by position (`0.wav`, `1.wav`, …). On a re-run, `yt-dlp` skips names that already exist, and step 3 resamples every WAV in the folder again, so old clips lose another 3 dB each time.
-- **URL files must not contain blank lines.** A blank line, including one at the end of the file, crashes the downloader with `ValueError: invalid literal for int()`.
-- **One failed download stops the run.** That error is raised after the other downloads finish, and none of the downloaded clips get resampled.
-- **Clips are longer than 16 s.** yt-dlp cuts on keyframes, so clips usually come out at 18–24 s.
+- **Re-running into the same folder** overwrites clips `0.wav`…`N-1.wav`. Higher-numbered clips from an earlier, larger run are left as they are.
+- **Blank lines in URL files are skipped.** Clips are numbered by their position among the non-blank lines.
 - **Duplicate threshold.** A clip counts as a duplicate only when the match covers at least 50% of the queried clip (`SIMILARITY_THRESHOLD` in `remove_duplicates_from_olaf_out.py`). Short shared audio, such as an intro jingle, is kept.

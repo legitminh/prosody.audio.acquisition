@@ -116,3 +116,16 @@ def test_empty_output_removes_nothing(tmp_path):
     out.write_text("", encoding="utf-8")
 
     assert remove_duplicates_from_olaf_out(out) == []
+
+
+def test_never_deletes_files_outside_the_result_folder(tmp_path, wavs):
+    (a,) = wavs("a.wav")
+    other = tmp_path / "other_query" / "0.wav"
+    other.parent.mkdir()
+    other.write_bytes(b"")
+    out = write_olaf_output(tmp_path / "r.json", [
+        olaf_record(a, 20.0, [olaf_match(other, (0, 20))]),
+    ])
+
+    assert remove_duplicates_from_olaf_out(out) == []
+    assert other.exists()

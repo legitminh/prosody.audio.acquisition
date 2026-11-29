@@ -37,17 +37,30 @@ def download_youtube_segment_library(video_url, start_time, end_time, output):
     except Exception as e:
         print(f"An error occurred: {e}")
 
-def download_youtube_segment_cli(video_url, start_time, end_time, output):
+def download_youtube_segment_cli(video_url, start_time, end_time, output) -> list[str]:
     """
     yt-dlp -x --audio-format wav --download-sections "*150-160" -o "my_audio_clip.%(ext)s" "https://www.youtube.com/watch?v=yLhX3goJgPs"
+
+    Runs quietly and returns yt-dlp's warnings, with the video id stripped so
+    the same warning from different videos reads the same.
+    Raises RuntimeError with yt-dlp's errors if the download fails.
     """
+    import re
     import subprocess
+    import sys
     from pathlib import Path
 
     Path(output).parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    process = subprocess.run(
         [
-            "yt-dlp",
+            # the project's pinned yt-dlp, not whichever one is on PATH
+            sys.executable, "-m", "yt_dlp",
+            "--quiet",
+            "--no-progress",
+            # a re-run replaces old clips instead of skipping them
+            "--force-overwrites",
+            # cut exactly at start/end instead of the nearest keyframes
+            "--force-keyframes-at-cuts",
             "-x",
             "--audio-format",
             "wav",
@@ -57,11 +70,22 @@ def download_youtube_segment_cli(video_url, start_time, end_time, output):
             str(f"{output}.%(ext)s"),
             video_url,
         ],
-        check=True,
+        capture_output=True,
+        text=True,
     )
+    lines = process.stderr.splitlines()
+    if process.returncode != 0:
+        errors = [line for line in lines if line.startswith("ERROR")] or lines[-1:]
+        raise RuntimeError(f"{video_url}: " + " ".join(errors))
+    return [
+        re.sub(r"(\[youtube\]) [\w-]{11}:", r"\1", line)
+        for line in lines
+        if line.startswith("WARNING")
+    ]
 
-def download_youtube_segment(video_url, start_time, end_time, output):
+def download_youtube_segment(video_url, start_time, end_time, output) -> list[str]:
     """
-    Download youtube segment from startime to endtime and save it at output
+    Download youtube segment from startime to endtime and save it at output.
+    Returns the downloader's warnings.
     """
-    download_youtube_segment_cli(video_url, start_time, end_time, output)
+    return download_youtube_segment_cli(video_url, start_time, end_time, output)

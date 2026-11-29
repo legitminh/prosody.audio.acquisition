@@ -64,56 +64,55 @@ def test_urls_pipeline_reads_lines_from_file(tmp_path, monkeypatch):
     assert seen == {"lines": URLS, "out": tmp_path / "16KHz"}
 
 
-def test_dedup_pipeline_runs_steps_in_order(tmp_path, monkeypatch):
+def test_dedup_pipeline_runs_steps_in_order_and_cleans_up(tmp_path, monkeypatch, capsys):
     calls = []
+    result = tmp_path / "dedup_results.json"
+
+    def find(d):
+        calls.append(("olaf", d))
+        result.write_text("")
+        return result
+
     monkeypatch.setattr(dedup_pipeline, "query_to_resampled_wav_pipeline",
                         lambda query, out_txt, out, num_videos: calls.append(("download", query, out_txt, out, num_videos)))
-    monkeypatch.setattr(dedup_pipeline, "olaf_find_duplicates", lambda d: calls.append(("olaf", d)))
-    monkeypatch.setattr(dedup_pipeline, "remove_duplicates_from_olaf_out", lambda p: calls.append(("remove", p)))
+    monkeypatch.setattr(dedup_pipeline, "olaf_find_duplicates", find)
+    monkeypatch.setattr(dedup_pipeline, "remove_duplicates_from_olaf_out",
+                        lambda p: calls.append(("remove", p)) or [tmp_path / "9.wav"])
 
     dedup_pipeline.query_to_deduplicated_pipeline("i am going to", 100, tmp_path)
 
     assert calls == [
         ("download", "i am going to", None, tmp_path, 100),
         ("olaf", tmp_path),
-        ("remove", tmp_path / "dedup_results.json"),
+        ("remove", result),
     ]
+    assert not result.exists()
+    assert capsys.readouterr().out == f"Kept 0 clips, removed 1 duplicates in {tmp_path}\n"
 
 
-def test_olaf_find_duplicates_writes_json_next_to_wavs(tmp_path, monkeypatch):
-    seen = {}
-    monkeypatch.setattr(olaf_find_duplicates, "load_dotenv", lambda: None)
-    monkeypatch.setenv("FIYOU_PATH", str(tmp_path))
-    monkeypatch.setattr(olaf_find_duplicates.subprocess, "run",
-                        lambda args, stdout, check: seen.update(args=args, file=stdout.name))
+def test_olaf_find_duplicates_skips_empty_folder(tmp_path, monkeypatch):
+    def never(*args, **kwargs):
+        raise AssertionError("olaf should not run")
 
-    olaf_find_duplicates.olaf_find_duplicates(tmp_path)
+    monkeypatch.setattr(olaf_find_duplicates.subprocess, "run", never)
+    monkeypatch.setattr(olaf_find_duplicates.subprocess, "Popen", never)
 
-    assert seen["args"] == ["olaf", "dedup", "--format", "json", str(tmp_path)]
-    assert seen["file"] == str(tmp_path / "dedup_results.json")
+    result = olaf_find_duplicates.olaf_find_duplicates(tmp_path)
 
-
-@pytest.mark.xfail(strict=True, raises=ValueError, reason=(
-    "BUG: olaf_find_duplicates demands FIYOU_PATH although only the commented-out Panako code used it, "
-    "and .env_example does not list it."
-))
-def test_olaf_find_duplicates_does_not_need_fiyou_path(tmp_path, monkeypatch):
-    monkeypatch.setattr(olaf_find_duplicates, "load_dotenv", lambda: None)
-    monkeypatch.delenv("FIYOU_PATH", raising=False)
-    monkeypatch.setattr(olaf_find_duplicates.subprocess, "run", lambda *a, **k: None)
-
-    olaf_find_duplicates.olaf_find_duplicates(tmp_path)
+    assert result == tmp_path / "dedup_results.json"
+    assert result.read_text() == ""
 
 
-@pytest.mark.xfail(strict=True, raises=TypeError, reason=(
-    "BUG: scripts/main.py passes out=... to query_to_resampled_wav_pipeline, which has no such parameter."
-))
 def test_main_entry_point_runs(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # main.py creates wav/ and 16KHz/wav/ in the cwd
+    seen = {}
 
     def fake(query, out_txt, resampled_out, num_videos=10):
-        pass
+        seen.update(query=query, out_txt=out_txt, resampled_out=resampled_out, num_videos=num_videos)
 
     monkeypatch.setattr(query_pipeline, "query_to_resampled_wav_pipeline", fake)
 
     runpy.run_module("scripts.main", run_name="__main__")
+
+    assert seen["query"] == "object"
+    assert seen["resampled_out"].as_posix() == "16KHz/wav/object"

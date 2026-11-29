@@ -29,53 +29,82 @@ def test_parses_video_ids_with_dashes_and_underscores():
 def fake_tools(monkeypatch):
     """
     Replace yt-dlp with a stub that writes an empty <output>.wav, and sox with a recorder.
+    Put a video code in `fail` to make its download raise.
     """
-    downloads, resampled = [], []
+    downloads, resampled, fail = [], [], set()
     lock = threading.Lock()
 
     def download(video_url, start_time, end_time, output):
+        if video_url.rsplit("=", 1)[1] in fail:
+            raise RuntimeError("ERROR: Video unavailable")
         Path(f"{output}.wav").write_bytes(b"")
         with lock:
             downloads.append((video_url, start_time, end_time, Path(output).name))
+        return ["WARNING: [youtube] n challenge solving failed"]
 
     monkeypatch.setattr(cld, "download_youtube_segment", download)
     monkeypatch.setattr(cld, "resample", lambda file, out: resampled.append((Path(file).name, Path(out))))
-    return downloads, resampled
+    return downloads, resampled, fail
 
 
 def test_downloads_each_line_by_index_then_resamples_in_place(tmp_path, fake_tools):
-    downloads, resampled = fake_tools
+    downloads, resampled, _ = fake_tools
     out = tmp_path / "16KHz" / "q"
     lines = [
         "https://www.youtube.com/embed/aaa?start=0&end=16\n",
         "https://www.youtube.com/embed/bbb?start=100&end=116\n",
     ]
 
-    cld.concurrent_lines_download(lines, out)
+    clips = cld.concurrent_lines_download(lines, out)
 
     assert sorted(downloads) == [
         ("https://www.youtube.com/watch?v=aaa", 0, 16, "0"),
         ("https://www.youtube.com/watch?v=bbb", 100, 116, "1"),
     ]
-    assert sorted(resampled) == [("0.wav", out), ("1.wav", out)]
+    assert resampled == [("0.wav", out), ("1.wav", out)]
+    assert clips == [out / "0.wav", out / "1.wav"]
 
 
-def test_failed_download_is_raised(tmp_path, monkeypatch):
-    def boom(**kwargs):
-        raise RuntimeError("yt-dlp failed")
+def test_failed_download_is_reported_and_the_rest_continue(tmp_path, fake_tools, capsys):
+    _, resampled, fail = fake_tools
+    fail.add("bad")
 
-    monkeypatch.setattr(cld, "download_youtube_segment", boom)
+    clips = cld.concurrent_lines_download([
+        "https://www.youtube.com/embed/bad?start=0&end=16",
+        "https://www.youtube.com/embed/good?start=0&end=16",
+    ], tmp_path)
 
-    with pytest.raises(RuntimeError):
-        cld.concurrent_lines_download(["https://www.youtube.com/embed/x?start=0&end=1"], tmp_path)
+    assert clips == [tmp_path / "1.wav"]
+    assert resampled == [("1.wav", tmp_path)]
+    assert "ERROR: download failed for 0.wav" in capsys.readouterr().err
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: every *.wav already in the folder is resampled again, so re-running a query into "
-    "the same folder applies another -3 dB to old clips."
-))
+def test_failed_resample_removes_the_clip(tmp_path, fake_tools, monkeypatch, capsys):
+    def boom(file, out):
+        raise RuntimeError("sox failed")
+
+    monkeypatch.setattr(cld, "resample", boom)
+
+    clips = cld.concurrent_lines_download(["https://www.youtube.com/embed/aaa?start=0&end=16"], tmp_path)
+
+    assert clips == []
+    assert not (tmp_path / "0.wav").exists()
+    assert "ERROR: resample failed for 0.wav" in capsys.readouterr().err
+
+
+def test_repeated_warning_is_printed_once(tmp_path, fake_tools, capsys, monkeypatch):
+    monkeypatch.setattr("scripts.log._seen", set())
+
+    cld.concurrent_lines_download([
+        "https://www.youtube.com/embed/aaa?start=0&end=16",
+        "https://www.youtube.com/embed/bbb?start=0&end=16",
+    ], tmp_path)
+
+    assert capsys.readouterr().err.count("n challenge solving failed") == 1
+
+
 def test_does_not_resample_files_from_earlier_runs(tmp_path, fake_tools):
-    _, resampled = fake_tools
+    _, resampled, _ = fake_tools
     (tmp_path / "old.wav").write_bytes(b"")
 
     cld.concurrent_lines_download(["https://www.youtube.com/embed/aaa?start=0&end=16"], tmp_path)
@@ -83,8 +112,9 @@ def test_does_not_resample_files_from_earlier_runs(tmp_path, fake_tools):
     assert [name for name, _ in resampled] == ["0.wav"]
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason=(
-    "BUG: a blank line (e.g. a trailing empty line in urls/*.txt) crashes the parser."
-))
 def test_ignores_blank_lines(tmp_path, fake_tools):
-    cld.concurrent_lines_download(["https://www.youtube.com/embed/aaa?start=0&end=16\n", "\n"], tmp_path)
+    downloads, _, _ = fake_tools
+
+    cld.concurrent_lines_download(["\n", "https://www.youtube.com/embed/aaa?start=0&end=16\n", "  \n"], tmp_path)
+
+    assert [name for *_, name in downloads] == ["0"]

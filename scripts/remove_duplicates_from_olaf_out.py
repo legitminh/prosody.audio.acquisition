@@ -8,6 +8,7 @@ def remove_duplicates_from_olaf_out(json_path: Path) -> list[Path]:
     Read Olaf's deduplication output and remove duplicate WAV files.
 
     Assumes all WAV files have the same duration.
+    Only files in the same folder as json_path are ever deleted.
     Returns a list of removed file paths.
 
     by: ChatGPT
@@ -29,6 +30,7 @@ def remove_duplicates_from_olaf_out(json_path: Path) -> list[Path]:
         record, index = decoder.raw_decode(content, index)
         records.append(record)
 
+    folder = json_path.parent.resolve()
     removed = set()
 
     # Process matching audio files.
@@ -51,6 +53,9 @@ def remove_duplicates_from_olaf_out(json_path: Path) -> list[Path]:
             if reference in removed or not reference.is_file():
                 continue
 
+            if reference.parent.resolve() != folder:
+                continue
+
             matched_duration = min(
                 match["query_stop"] - match["query_start"],
                 match["reference_stop"] - match["reference_start"]
@@ -61,11 +66,6 @@ def remove_duplicates_from_olaf_out(json_path: Path) -> list[Path]:
             if similarity >= SIMILARITY_THRESHOLD:
                 reference.unlink()
                 removed.add(reference)
-
-                print(
-                    f"Removed {reference.name} "
-                    f"(matches {query.name}, {similarity:.1%})"
-                )
 
     return sorted(removed)
 

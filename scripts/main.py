@@ -22,7 +22,6 @@ if __name__ == "__main__":
     from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
     query_to_resampled_wav_pipeline(
         query="object",
-        out=DIR_WAV / title,
         out_txt=DIR_URLS / f"{title}.txt",
         resampled_out=DIR_RESAMPLED / title,
         num_videos=1

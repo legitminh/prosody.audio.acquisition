@@ -11,6 +11,8 @@ import math
 import requests
 from datetime import date
 
+from tqdm import tqdm
+
 def search_filmot_complete(
     query: str,
     n: int,
@@ -49,7 +51,7 @@ def search_filmot_complete(
     page = 1
     page_size = min(n, 500)
 
-    with requests.Session() as session:
+    with requests.Session() as session, tqdm(total=n, desc="Search", unit="video") as bar:
         while len(results) < n:
             params = {
                 "query": f'"{query}"',
@@ -152,6 +154,7 @@ def search_filmot_complete(
                 })
 
                 seen_ids.add(video_id)
+                bar.update()
 
                 if len(results) == n:
                     break

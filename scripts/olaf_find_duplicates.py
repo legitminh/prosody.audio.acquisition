@@ -1,8 +1,8 @@
 """
 Setup
-    Use Olaf, clone Olaf from 
+    Use Olaf, clone Olaf from
         `git clone https://github.com/JorenSix/Olaf`
-    cd into the repo 
+    cd into the repo
         `cd Olaf`
     Install zig programming language v0.16.0
         `uv tool install ziglang==0.16.0` (this is the version Olaf is built with, use uv)
@@ -12,45 +12,57 @@ Setup
         `sudo make install`
 """
 import subprocess
-import os
-from typing import Final
-from dotenv import load_dotenv
+import tempfile
+
 from pathlib import Path
 
-RESULT_NAME: Final = "dedup_results.json"
+from tqdm import tqdm
 
-def olaf_find_duplicates(dir: Path):
-    """
-    remove duplicates from dir
-    """
-    #get duplicates
-    
-    load_dotenv()
-    FIYOU_PATH = os.getenv("FIYOU_PATH")
-    if FIYOU_PATH is None:
-        raise ValueError("FIYOU_PATH is not set in the environment variables.")
-    FIYOU_PATH = Path(FIYOU_PATH)
+from scripts.constants import DEDUPLICATION_RESULT_FILE_NAME
+from scripts.log import warn
 
-    with (dir / RESULT_NAME).open("w") as output:
-        subprocess.run(
+
+def olaf_find_duplicates(dir: Path) -> Path:
+    """
+    Fingerprint every clip in dir and write Olaf's matches to dir/RESULT_NAME.
+    Olaf's index is cleared first so clips from other folders can't match.
+    Returns the path of the result file.
+    """
+    result = dir / DEDUPLICATION_RESULT_FILE_NAME
+    total = sum(1 for _ in dir.glob("*.wav"))
+    if total == 0:
+        # olaf exits with an error on a folder without audio
+        result.write_text("")
+        return result
+
+    subprocess.run(["olaf", "clear", "-f"], check=True, capture_output=True)
+
+    # stderr goes to a file: a pipe left unread would block olaf on large folders
+    with result.open("w") as output, tempfile.TemporaryFile("w+") as stderr, \
+            tqdm(total=total, desc="Dedup", unit="clip") as bar:
+        process = subprocess.Popen(
             ["olaf", "dedup", "--format", "json", str(dir)],
-            stdout=output,
-            check=True
+            stdout=subprocess.PIPE,
+            stderr=stderr,
+            text=True,
         )
+        assert process.stdout is not None
+        for line in process.stdout:
+            output.write(line)
+            # one "query_index" line per clip queried
+            if line.lstrip().startswith('"query_index"'):
+                bar.update()
+        process.wait()
 
+        stderr.seek(0)
+        # olaf reports each stored file as a JSON line; anything else is worth showing
+        messages = [line.strip() for line in stderr if line.strip() and not line.startswith("{")]
+        if process.returncode != 0:
+            raise RuntimeError(f"olaf dedup failed on {dir}: {' '.join(messages)}")
+        for message in messages:
+            warn(f"olaf: {message}")
 
-    # subprocess.run(["bash",
-    #                 str(FIYOU_PATH / "script/panako-get-duplicates.sh"),
-    #                 dir,
-    #                 dir / PANAKO_RESULT_NAME
-    #                 ], check=True)
-                    
-    # subprocess.run(["python3", 
-    #                 str(FIYOU_PATH / "script/panako_duplicate_check.py"), 
-    #                 dir / PANAKO_RESULT_NAME,
-    #                 # dir / RESULT_NAME,
-    #                 # str(SIMILARITY_THRESHOLD)
-    #                 ], check=True)
+    return result
 
 if __name__ == "__main__":
     dir = Path("16KHz/wav/object")

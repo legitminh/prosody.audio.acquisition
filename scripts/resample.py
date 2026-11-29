@@ -3,6 +3,8 @@ import os
 import subprocess
 import tempfile
 
+from scripts.log import warn
+
 
 def resample(file_path: Path, out: Path) -> None:
     """
@@ -33,7 +35,7 @@ def resample(file_path: Path, out: Path) -> None:
         output_path = destination
 
     try:
-        subprocess.run(
+        process = subprocess.run(
             [
                 "sox",
                 str(file_path),
@@ -46,8 +48,13 @@ def resample(file_path: Path, out: Path) -> None:
                 "gain",
                 "-3",
             ],
-            check=True,
+            capture_output=True,
+            text=True,
         )
+        if process.returncode != 0:
+            raise RuntimeError(f"sox failed on {file_path.name}: {process.stderr.strip()}")
+        for line in process.stderr.splitlines():
+            warn(f"{file_path.name}: {line}")
 
         if output_path != destination:
             os.replace(output_path, destination)
