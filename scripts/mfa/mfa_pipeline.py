@@ -17,6 +17,8 @@ def find_phrase_spans(
     textgrid_path: Path,
     focus_text: str,
 ) -> list[TimeSpan]:
+    if not focus_text:
+        raise ValueError("focus_text must contain at least one word")
     grid = textgrid.openTextgrid(
         str(textgrid_path),
         includeEmptyIntervals=False,
@@ -65,3 +67,4 @@ def mfa_pipeline(dir: Path, focus_text: str, output: Path) -> None:
     output
         Path to folder of TextGrid files
     """
+    
