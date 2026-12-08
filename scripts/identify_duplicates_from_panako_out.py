@@ -5,6 +5,7 @@ from pathlib import Path
 from scripts.log import warn
 from scripts.removal import Removal, point_to_kept
 from scripts.constants import DEDUPLICATION_THRESHOLD
+from scripts.artifacts import audio_files
 # Columns of a `panako query` result row, separated by ";":
 # index; total; query path; query start; query stop; match path; match id;
 # match start; match stop; match score; time factor; frequency factor; seconds with match
@@ -52,6 +53,7 @@ def identify_duplicates_from_panako_out(result_path: Path) -> list[Removal]:
     Returns one Removal per duplicate, in the order they were found.
     """
     folder = result_path.parent.resolve()
+    allowed = {path.resolve() for path in audio_files(folder)}
     removed = set()
     removals = []
 
@@ -59,7 +61,7 @@ def identify_duplicates_from_panako_out(result_path: Path) -> list[Removal]:
     # them as the match, so each removed copy stands for the one that was kept.
     first_by_hash = {}
     kept_twin = {}
-    for path in sorted(folder.glob("*.wav")):
+    for path in sorted(allowed):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest in first_by_hash:
             removed.add(path)
@@ -84,7 +86,7 @@ def identify_duplicates_from_panako_out(result_path: Path) -> list[Removal]:
         if reference in removed or not reference.is_file():
             continue
 
-        if reference.parent != folder:
+        if reference not in allowed or query not in allowed:
             continue
 
         if query not in durations:

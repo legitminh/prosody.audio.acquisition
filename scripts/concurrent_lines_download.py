@@ -4,11 +4,14 @@ Each line contains a YouTube embed URL with start and end times.
 The downloaded segments are saved to the output directory and then resampled.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from tqdm import tqdm
 
 from scripts.download_segment import download_youtube_segment
+from scripts.artifacts import ClipArtifact, artifact_for_hit
 from scripts.log import error, warn
 from scripts.resample import resample
 
@@ -18,6 +21,12 @@ SEPARATORS = [
     "?start=",
     "&end="
 ]
+
+
+@dataclass(frozen=True)
+class DownloadedClip:
+    artifact: ClipArtifact
+    hit: dict[str, Any]
 
 def separate_by_separators(line, sep):
     for i, v in enumerate(sep):
@@ -68,3 +77,54 @@ def concurrent_lines_download(lines, resampled_out: Path) -> list[Path]:
             path.unlink(missing_ok=True)
             error(f"resample failed for {path.name}: {e}")
     return resampled
+
+
+def concurrent_artifact_download(
+    query: str,
+    hits: list[dict[str, Any]],
+    data_root: Path,
+) -> list[DownloadedClip]:
+    """
+    Download Filmot hits into atomic item directories and normalize each file
+    to 16 kHz mono. Existing audio is reused so interrupted runs can resume.
+    """
+    completed: list[DownloadedClip] = []
+    pending: dict[Any, DownloadedClip] = {}
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for hit in hits:
+            artifact = artifact_for_hit(data_root, query, hit)
+            artifact.directory.mkdir(parents=True, exist_ok=True)
+            clip = DownloadedClip(artifact, hit)
+
+            if artifact.audio_path.is_file():
+                completed.append(clip)
+                continue
+
+            output_without_suffix = artifact.audio_path.with_suffix("")
+            future = executor.submit(
+                download_youtube_segment,
+                video_url=f"https://www.youtube.com/watch?v={hit['video_id']}",
+                start_time=float(hit["start"]),
+                end_time=float(hit["end"]),
+                output=str(output_without_suffix),
+            )
+            pending[future] = clip
+
+        for future in tqdm(
+            as_completed(pending),
+            total=len(pending),
+            desc="Download",
+            unit="clip",
+        ):
+            clip = pending[future]
+            try:
+                for message in future.result():
+                    warn(message)
+                resample(clip.artifact.audio_path, clip.artifact.audio_path)
+                completed.append(clip)
+            except Exception as exc:
+                clip.artifact.audio_path.unlink(missing_ok=True)
+                error(f"download failed for {clip.artifact.directory.name}: {exc}")
+
+    return sorted(completed, key=lambda clip: clip.artifact.directory.name)

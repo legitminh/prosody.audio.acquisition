@@ -13,6 +13,27 @@ from datetime import date
 
 from tqdm import tqdm
 
+
+FILMOT_API_ROOT = "https://apiv1.filmot.com/api/v1"
+
+
+def filmot_api_key() -> str:
+    load_dotenv()
+    api_key = os.getenv("FILMOTAPI_KEY")
+    if api_key is None:
+        raise ValueError("FILMOTAPI_KEY is not set in the environment variables.")
+    return api_key
+
+
+def _video_records(data) -> list[dict]:
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        records = data.get("result", data.get("videos", data.get("items", [])))
+        if isinstance(records, list):
+            return records
+    raise ValueError("Unexpected Filmot video list")
+
 def search_filmot_complete(
     query: str,
     n: int,
@@ -43,7 +64,7 @@ def search_filmot_complete(
     if start_date and end_date and start_date > end_date:
         raise ValueError("start_date must be <= end_date")
 
-    endpoint = "https://apiv1.filmot.com/api/v1/getsubtitlesearch"
+    endpoint = f"{FILMOT_API_ROOT}/getsubtitlesearch"
     headers = {"X-API-Key": api_key}
 
     results = []
@@ -79,18 +100,7 @@ def search_filmot_complete(
             response.raise_for_status()
             data = response.json()
 
-            if isinstance(data, list):
-                videos = data
-            elif isinstance(data, dict):
-                videos = data.get(
-                    "result",
-                    data.get("videos", data.get("items", []))
-                )
-            else:
-                raise ValueError("Unexpected Filmot response")
-
-            if not isinstance(videos, list):
-                raise ValueError("Unexpected Filmot video list")
+            videos = _video_records(data)
 
             if not videos:
                 break
@@ -176,13 +186,74 @@ def search_filmot(query, n) -> dict:
     """
     automatically get api key and return the json result from the search.
     """
-    # Load variables from the .env file into the environment
-    load_dotenv() 
-    # Returns None if 'API_KEY' is missing
-    api_key = os.getenv("FILMOTAPI_KEY")
-    if api_key is None:
-        raise ValueError("FILMOT_API_KEY is not set in the environment variables.")
-    return search_filmot_complete(query, n, api_key=api_key)
+    return search_filmot_complete(query, n, api_key=filmot_api_key())
+
+
+def fetch_filmot_subtitles(
+    video_ids: list[str],
+    *,
+    api_key: str,
+    lang: str = "en",
+) -> dict[str, list[dict]]:
+    """
+    Fetch complete subtitle tracks in batches of ten, Filmot's documented
+    limit when requesting the raw `subtitles` column.
+    """
+    unique_ids = list(dict.fromkeys(video_ids))
+    tracks_by_id: dict[str, list[dict]] = {video_id: [] for video_id in unique_ids}
+    headers = {"X-API-Key": api_key}
+
+    with requests.Session() as session:
+        for offset in range(0, len(unique_ids), 10):
+            batch = unique_ids[offset:offset + 10]
+            response = session.get(
+                f"{FILMOT_API_ROOT}/getvideos",
+                headers=headers,
+                params={
+                    "id": ",".join(batch),
+                    "columns": "subtitles",
+                    "lang": lang,
+                },
+                timeout=60,
+            )
+            response.raise_for_status()
+            for video in _video_records(response.json()):
+                video_id = video.get("id")
+                tracks = video.get("subtitles") or []
+                if video_id in tracks_by_id and isinstance(tracks, list):
+                    tracks_by_id[video_id] = tracks
+
+    return tracks_by_id
+
+
+def search_filmot_with_transcripts(
+    query: str,
+    n: int,
+    *,
+    lang: str = "en",
+    clip_duration: int = 16,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> dict:
+    """Search Filmot and attach complete subtitle tracks to every hit."""
+    api_key = filmot_api_key()
+    result = search_filmot_complete(
+        query,
+        n,
+        api_key=api_key,
+        lang=lang,
+        clip_duration=clip_duration,
+        start_date=start_date,
+        end_date=end_date,
+    )
+    tracks = fetch_filmot_subtitles(
+        [video["video_id"] for video in result["videos"]],
+        api_key=api_key,
+        lang=lang,
+    )
+    for video in result["videos"]:
+        video["subtitle_tracks"] = tracks.get(video["video_id"], [])
+    return result
 
 # Example
 if __name__ == "__main__":

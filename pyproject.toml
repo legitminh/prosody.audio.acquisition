@@ -1,11 +1,12 @@
 [project]
 name = "prosody-audio-acquisition"
 version = "0.1.0"
-description = "Add your description here"
+description = "Acquire Filmot speech clips and produce MFA word/phone alignments"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "dotenv>=0.9.9",
+    "mlx-whisper>=0.4.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "praatio>=6.2.2",
     "requests>=2.34.2",
     "tqdm>=4.70.1",

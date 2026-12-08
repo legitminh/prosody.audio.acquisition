@@ -20,6 +20,7 @@ from tqdm import tqdm
 
 from scripts.constants import DEDUPLICATION_RESULT_FILE_NAME
 from scripts.log import warn
+from scripts.artifacts import audio_files
 
 
 def olaf_find_duplicates(dir: Path) -> Path:
@@ -29,7 +30,7 @@ def olaf_find_duplicates(dir: Path) -> Path:
     Returns the path of the result file.
     """
     result = dir / DEDUPLICATION_RESULT_FILE_NAME
-    total = sum(1 for _ in dir.glob("*.wav"))
+    total = len(audio_files(dir))
     if total == 0:
         # olaf exits with an error on a folder without audio
         result.write_text("")

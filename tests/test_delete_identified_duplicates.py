@@ -73,3 +73,22 @@ def test_already_missing_duplicate_is_not_reported(files, tmp_path):
     (a,) = files("a.wav")
 
     assert delete_identified_duplicates([Removal(tmp_path / "gone.wav", a)]) == []
+
+
+def test_deleting_artifact_audio_removes_its_whole_item_directory(tmp_path):
+    kept_dir = tmp_path / "kept"
+    removed_dir = tmp_path / "removed"
+    kept_dir.mkdir()
+    removed_dir.mkdir()
+    kept = kept_dir / "audio.wav"
+    removed = removed_dir / "audio.wav"
+    kept.write_bytes(b"kept")
+    removed.write_bytes(b"duplicate")
+    (removed_dir / "transcript.txt").write_text("words", encoding="utf-8")
+    (removed_dir / "metadata.json").write_text("{}", encoding="utf-8")
+
+    deleted = delete_identified_duplicates([Removal(removed, kept)])
+
+    assert deleted == [removed]
+    assert kept.exists()
+    assert not removed_dir.exists()

@@ -4,6 +4,7 @@ from pathlib import Path
 from scripts.removal import Removal, point_to_kept
 
 from scripts.constants import DEDUPLICATION_THRESHOLD
+from scripts.artifacts import audio_files
 
 
 def identify_duplicates_from_olaf_out(json_path: Path) -> list[Removal]:
@@ -33,12 +34,13 @@ def identify_duplicates_from_olaf_out(json_path: Path) -> list[Removal]:
         records.append(record)
 
     folder = json_path.parent.resolve()
+    allowed = {path.resolve() for path in audio_files(folder)}
     removed = set()
     removals = []
 
     # Process matching audio files.
     for record in records:
-        query = Path(record["query_path"])
+        query = Path(record["query_path"]).resolve()
         duration = record["query_duration_seconds"]
 
         if query in removed or not query.is_file():
@@ -48,7 +50,7 @@ def identify_duplicates_from_olaf_out(json_path: Path) -> list[Removal]:
             continue
 
         for match in record["matches"]:
-            reference = Path(match["path"])
+            reference = Path(match["path"]).resolve()
 
             if reference == query:
                 continue
@@ -56,7 +58,7 @@ def identify_duplicates_from_olaf_out(json_path: Path) -> list[Removal]:
             if reference in removed or not reference.is_file():
                 continue
 
-            if reference.parent.resolve() != folder:
+            if reference not in allowed or query not in allowed:
                 continue
 
             matched_duration = min(

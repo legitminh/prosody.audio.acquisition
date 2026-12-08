@@ -118,3 +118,23 @@ def test_ignores_blank_lines(tmp_path, fake_tools):
     cld.concurrent_lines_download(["\n", "https://www.youtube.com/embed/aaa?start=0&end=16\n", "  \n"], tmp_path)
 
     assert [name for *_, name in downloads] == ["0"]
+
+
+def test_artifact_download_uses_stable_item_folder_and_audio_name(tmp_path, fake_tools):
+    downloads, resampled, _ = fake_tools
+    hits = [{
+        "video_id": "abc_X-123",
+        "match_start": 42.25,
+        "start": 39,
+        "end": 55,
+    }]
+
+    clips = cld.concurrent_artifact_download("some people", hits, tmp_path / "data")
+
+    artifact = clips[0].artifact
+    assert artifact.directory == tmp_path / "data" / "some_people" / "abc_X-123_42250"
+    assert artifact.audio_path.name == "audio.wav"
+    assert downloads == [
+        ("https://www.youtube.com/watch?v=abc_X-123", 39.0, 55.0, "audio")
+    ]
+    assert resampled == [("audio.wav", artifact.audio_path)]

@@ -5,11 +5,13 @@ so these tests never touch ~/.panako/dbs.
 """
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
 import scripts.panako_find_duplicates as panako_find_duplicates
 import scripts.pipeline.query_to_deduplicated_pipeline as dedup_pipeline
+from scripts.artifacts import ClipArtifact, query_slug
 from scripts.constants import PANAKO_DEDUPLICATION_RESULT_FILE_NAME
 from scripts.identify_duplicates_from_panako_out import read_panako_rows
 from tests.helpers import change_speed, make_melody_wav, requires_panako, requires_sox
@@ -105,10 +107,16 @@ def fake_download(monkeypatch):
     """
     planned = {}
 
-    def download(query, out_txt, out, num_videos):
-        out.mkdir(parents=True, exist_ok=True)
+    def download(query, data_root, num_videos):
+        out = data_root / query_slug(query)
+        artifacts = []
         for name, write in planned.items():
-            write(out / name)
+            artifact = ClipArtifact(out / Path(name).stem)
+            artifact.directory.mkdir(parents=True, exist_ok=True)
+            write(artifact.audio_path)
+            artifact.write_metadata({"status": "transcribed"})
+            artifacts.append(artifact)
+        return artifacts
 
     monkeypatch.setattr(dedup_pipeline, "query_to_resampled_wav_pipeline", download)
     return planned
@@ -125,20 +133,22 @@ def test_dedup_pipeline_keeps_one_of_each_clip(tmp_path, panako_db, melodies, fa
         "5.wav": lambda p: change_speed(b, p, 0.9),   # slowed-down re-upload
         "6.wav": lambda p: shutil.copy(a, p),         # another exact copy
     })
-    out = tmp_path / "16KHz" / "q"
+    root = tmp_path / "16KHz"
+    out = root / "q"
 
-    dedup_pipeline.query_to_deduplicated_pipeline("q", 7, out)
+    dedup_pipeline.query_to_deduplicated_pipeline("q", 7, root)
 
-    assert sorted(p.name for p in out.glob("*.wav")) == ["0.wav", "1.wav", "4.wav"]
+    assert sorted(p.parent.name for p in out.glob("*/audio.wav")) == ["0", "1", "4"]
     assert not (out / PANAKO_DEDUPLICATION_RESULT_FILE_NAME).exists()
 
 
 def test_dedup_pipeline_never_deletes_outside_its_folder(tmp_path, panako_db, melodies, fake_download):
     fake_download.update({"0.wav": lambda p: shutil.copy(melodies[0], p)})
-    first, second = tmp_path / "16KHz" / "first", tmp_path / "16KHz" / "second"
+    root = tmp_path / "16KHz"
+    first, second = root / "first", root / "second"
 
-    dedup_pipeline.query_to_deduplicated_pipeline("first", 1, first)
-    dedup_pipeline.query_to_deduplicated_pipeline("second", 1, second)
+    dedup_pipeline.query_to_deduplicated_pipeline("first", 1, root)
+    dedup_pipeline.query_to_deduplicated_pipeline("second", 1, root)
 
-    assert (first / "0.wav").exists()
-    assert (second / "0.wav").exists()
+    assert (first / "0" / "audio.wav").exists()
+    assert (second / "0" / "audio.wav").exists()

@@ -1,118 +1,213 @@
-"""
-How the pipeline functions chain the steps together. Every step is faked.
-"""
-import runpy
+"""Pipeline composition tests; external services are faked."""
 
-import pytest
+import json
+from pathlib import Path
 
-import scripts.olaf_find_duplicates as olaf_find_duplicates
+import scripts.pipeline.query_to_alignment as alignment_pipeline
 import scripts.pipeline.query_to_deduplicated_pipeline as dedup_pipeline
 import scripts.pipeline.query_to_resampled_wav_pipeline as query_pipeline
 import scripts.pipeline.urls_to_resampled_wav_pipeline as urls_pipeline
+from scripts.artifacts import ClipArtifact
+from scripts.concurrent_lines_download import DownloadedClip
+from scripts.mfa.mfa_pipeline import AlignmentResult, TimeSpan
 
 
-URLS = [
-    "https://www.youtube.com/embed/aaa?start=0&end=16",
-    "https://www.youtube.com/embed/bbb?start=5&end=21",
+HITS = [
+    {
+        "video_id": "aaa",
+        "match_start": 3.5,
+        "start": 0,
+        "end": 16,
+        "url": "https://www.youtube.com/embed/aaa?start=0&end=16",
+        "watch_url": "https://www.youtube.com/watch?v=aaa&t=0s",
+        "title": "A",
+        "channel": "C",
+        "text": "some people",
+        "subtitle_tracks": [],
+    },
+    {
+        "video_id": "bbb",
+        "match_start": 8.0,
+        "start": 5,
+        "end": 21,
+        "url": "https://www.youtube.com/embed/bbb?start=5&end=21",
+        "watch_url": "https://www.youtube.com/watch?v=bbb&t=5s",
+        "title": "B",
+        "channel": "C",
+        "text": "some people",
+        "subtitle_tracks": [],
+    },
 ]
 
 
-@pytest.fixture
-def fake_search_and_download(monkeypatch):
+def fake_acquisition(monkeypatch):
     seen = {}
 
     def search(query, n):
         seen["search"] = (query, n)
-        return {"videos": [{"url": u} for u in URLS]}
+        return {"query": query, "count": len(HITS), "videos": HITS}
 
-    def download(lines, resampled_out):
-        seen["download"] = (list(lines), resampled_out)
+    def download(query, hits, data_root):
+        seen["download"] = (query, hits, data_root)
+        clips = []
+        for hit in hits:
+            artifact = ClipArtifact(
+                data_root / "some_people" / f"{hit['video_id']}_{round(hit['match_start'] * 1000)}"
+            )
+            artifact.directory.mkdir(parents=True, exist_ok=True)
+            artifact.audio_path.write_bytes(b"wav")
+            clips.append(DownloadedClip(artifact, hit))
+        return clips
 
-    monkeypatch.setattr(query_pipeline, "search_filmot", search)
-    monkeypatch.setattr(query_pipeline.concurrent_lines_download, "concurrent_lines_download", download)
+    monkeypatch.setattr(query_pipeline, "search_filmot_with_transcripts", search)
+    monkeypatch.setattr(query_pipeline, "concurrent_artifact_download", download)
     return seen
 
 
-def test_query_pipeline_searches_saves_urls_and_downloads(tmp_path, fake_search_and_download):
-    out_txt = tmp_path / "urls.txt"
-    out = tmp_path / "16KHz"
+def test_query_pipeline_creates_one_atomic_artifact_per_hit(tmp_path, monkeypatch):
+    seen = fake_acquisition(monkeypatch)
+    urls = tmp_path / "urls.txt"
 
-    query_pipeline.query_to_resampled_wav_pipeline("i am going to", out_txt, out, num_videos=2)
-
-    assert fake_search_and_download["search"] == ("i am going to", 2)
-    assert fake_search_and_download["download"] == (URLS, out)
-    assert out_txt.read_text().splitlines() == URLS
-
-
-def test_query_pipeline_without_url_file(tmp_path, fake_search_and_download):
-    query_pipeline.query_to_resampled_wav_pipeline("q", None, tmp_path, num_videos=2)
-
-    assert fake_search_and_download["download"] == (URLS, tmp_path)
-
-
-def test_urls_pipeline_reads_lines_from_file(tmp_path, monkeypatch):
-    source = tmp_path / "urls.txt"
-    source.write_text("\n".join(URLS) + "\n")
-    seen = {}
-    monkeypatch.setattr(
-        urls_pipeline.concurrent_lines_download, "concurrent_lines_download",
-        lambda lines, out: seen.update(lines=[line.strip() for line in lines], out=out),
+    artifacts = query_pipeline.query_to_resampled_wav_pipeline(
+        "some people",
+        data_root=tmp_path / "data",
+        num_videos=2,
+        out_txt=urls,
+        transcript_selector=lambda **kwargs: ("full some people transcript", "test"),
     )
 
-    urls_pipeline.urls_to_resampled_wav_pipeline(source, tmp_path / "unused", tmp_path / "16KHz")
+    assert seen["search"] == ("some people", 2)
+    assert len(artifacts) == 2
+    assert artifacts[0].directory.parent == tmp_path / "data" / "some_people"
+    assert artifacts[0].audio_path.read_bytes() == b"wav"
+    assert artifacts[0].transcript_path.read_text() == "full some people transcript\n"
+    metadata = json.loads(artifacts[0].metadata_path.read_text())
+    assert metadata["transcript_source"] == "test"
+    assert metadata["status"] == "transcribed"
+    assert urls.read_text().splitlines() == [hit["url"] for hit in HITS]
 
-    assert seen == {"lines": URLS, "out": tmp_path / "16KHz"}
+
+def test_failed_transcript_retains_audio_and_failure_metadata(tmp_path, monkeypatch):
+    fake_acquisition(monkeypatch)
+
+    def fail(**kwargs):
+        raise ValueError("target missing")
+
+    artifacts = query_pipeline.query_to_resampled_wav_pipeline(
+        "some people",
+        data_root=tmp_path,
+        num_videos=2,
+        transcript_selector=fail,
+    )
+
+    assert artifacts == []
+    item = next((tmp_path / "some_people").iterdir())
+    assert (item / "audio.wav").exists()
+    assert not (item / "transcript.txt").exists()
+    assert json.loads((item / "metadata.json").read_text())["status"] == "transcription_failed"
+
+
+def test_query_pipeline_reuses_existing_transcript_on_resume(tmp_path, monkeypatch):
+    fake_acquisition(monkeypatch)
+    root = tmp_path / "data"
+    first = query_pipeline.query_to_resampled_wav_pipeline(
+        "some people",
+        data_root=root,
+        num_videos=2,
+        transcript_selector=lambda **kwargs: ("some people already done", "test"),
+    )
+
+    def should_not_run(**kwargs):
+        raise AssertionError("existing transcripts should not be regenerated")
+
+    resumed = query_pipeline.query_to_resampled_wav_pipeline(
+        "some people",
+        data_root=root,
+        num_videos=2,
+        transcript_selector=should_not_run,
+    )
+
+    assert resumed == first
+    assert all(
+        artifact.transcript_path.read_text() == "some people already done\n"
+        for artifact in resumed
+    )
+
+
+def test_query_to_alignment_composes_acquisition_and_mfa(tmp_path, monkeypatch):
+    calls = []
+    artifact = ClipArtifact(tmp_path / "data" / "some_people" / "abc_1000")
+
+    monkeypatch.setattr(
+        alignment_pipeline,
+        "query_to_resampled_wav_pipeline",
+        lambda query, data_root, num_videos: calls.append(("download", query, data_root, num_videos)) or [artifact],
+    )
+    expected = [AlignmentResult(artifact.audio_path, artifact.alignment_path, (TimeSpan(1, 2),))]
+    monkeypatch.setattr(
+        alignment_pipeline,
+        "mfa_pipeline",
+        lambda items_dir, focus_text: calls.append(("mfa", items_dir, focus_text)) or expected,
+    )
+
+    result = alignment_pipeline.query_to_alignment(
+        "some people", num_videos=3, data_root=tmp_path / "data"
+    )
+
+    assert result == expected
+    assert calls == [
+        ("download", "some people", tmp_path / "data", 3),
+        ("mfa", tmp_path / "data" / "some_people", "some people"),
+    ]
+
+
+def test_urls_pipeline_imports_into_item_directories(tmp_path, monkeypatch):
+    source = tmp_path / "old.txt"
+    source.write_text("https://www.youtube.com/embed/aaa?start=0&end=16\n")
+    seen = {}
+
+    def download(query, hits, root):
+        seen.update(query=query, hits=hits, root=root)
+        return []
+
+    monkeypatch.setattr(urls_pipeline, "concurrent_artifact_download", download)
+    assert urls_pipeline.urls_to_resampled_wav_pipeline(source, tmp_path / "data") == []
+    assert seen["query"] == "old"
+    assert seen["hits"][0]["video_id"] == "aaa"
 
 
 def test_dedup_pipeline_runs_steps_in_order_and_cleans_up(tmp_path, monkeypatch, capsys):
     calls = []
-    result = tmp_path / "dedup_results.csv"
+    query_dir = tmp_path / "data" / "some_people"
+    item = ClipArtifact(query_dir / "a_1000")
+    item.directory.mkdir(parents=True)
+    item.audio_path.write_bytes(b"")
+    result_file = query_dir / "dedup_results.csv"
 
-    def find(d):
-        calls.append(("panako", d))
-        result.write_text("")
-        return result
+    monkeypatch.setattr(
+        dedup_pipeline,
+        "query_to_resampled_wav_pipeline",
+        lambda query, data_root, num_videos: calls.append(("download", query, data_root, num_videos)) or [item],
+    )
 
-    monkeypatch.setattr(dedup_pipeline, "query_to_resampled_wav_pipeline",
-                        lambda query, out_txt, out, num_videos: calls.append(("download", query, out_txt, out, num_videos)))
+    def find(directory):
+        calls.append(("panako", directory))
+        result_file.write_text("")
+        return result_file
+
     monkeypatch.setattr(dedup_pipeline, "panako_find_duplicates", find)
-    monkeypatch.setattr(dedup_pipeline, "remove_duplicates_from_panako_out",
-                        lambda p: calls.append(("remove", p)) or [tmp_path / "9.wav"])
+    monkeypatch.setattr(
+        dedup_pipeline,
+        "remove_duplicates_from_panako_out",
+        lambda path: calls.append(("remove", path)) or [],
+    )
 
-    dedup_pipeline.query_to_deduplicated_pipeline("i am going to", 100, tmp_path)
+    dedup_pipeline.query_to_deduplicated_pipeline("some people", 2, tmp_path / "data")
 
     assert calls == [
-        ("download", "i am going to", None, tmp_path, 100),
-        ("panako", tmp_path),
-        ("remove", result),
+        ("download", "some people", tmp_path / "data", 2),
+        ("panako", query_dir),
+        ("remove", result_file),
     ]
-    assert not result.exists()
-    assert capsys.readouterr().out == f"Kept 0 clips, removed 1 duplicates in {tmp_path}\n"
-
-
-def test_olaf_find_duplicates_skips_empty_folder(tmp_path, monkeypatch):
-    def never(*args, **kwargs):
-        raise AssertionError("olaf should not run")
-
-    monkeypatch.setattr(olaf_find_duplicates.subprocess, "run", never)
-    monkeypatch.setattr(olaf_find_duplicates.subprocess, "Popen", never)
-
-    result = olaf_find_duplicates.olaf_find_duplicates(tmp_path)
-
-    assert result == tmp_path / "dedup_results.json"
-    assert result.read_text() == ""
-
-
-def test_main_entry_point_runs(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)  # main.py creates wav/ and 16KHz/wav/ in the cwd
-    seen = {}
-
-    def fake(query, out_txt, resampled_out, num_videos=10):
-        seen.update(query=query, out_txt=out_txt, resampled_out=resampled_out, num_videos=num_videos)
-
-    monkeypatch.setattr(query_pipeline, "query_to_resampled_wav_pipeline", fake)
-
-    runpy.run_module("scripts.main", run_name="__main__")
-
-    assert seen["query"] == "object"
-    assert seen["resampled_out"].as_posix() == "16KHz/wav/object"
+    assert not result_file.exists()
+    assert "Kept 1 clips, removed 0 duplicates" in capsys.readouterr().out

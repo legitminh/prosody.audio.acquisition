@@ -8,7 +8,12 @@ import pytest
 import requests
 
 import scripts.url_sourcing as url_sourcing
-from scripts.url_sourcing import search_filmot, search_filmot_complete
+from scripts.url_sourcing import (
+    fetch_filmot_subtitles,
+    search_filmot,
+    search_filmot_complete,
+    search_filmot_with_transcripts,
+)
 
 
 class FakeResponse:
@@ -31,14 +36,19 @@ def fake_filmot(monkeypatch):
     class Fake:
         pages: list = []
         calls: list = []
+        videos: list = []
 
     def get(self, url, headers=None, params=None, timeout=None):
         Fake.calls.append({"url": url, "headers": headers, "params": dict(params)})
+        if url.endswith("/getvideos"):
+            requested = params["id"].split(",")
+            return FakeResponse([video for video in Fake.videos if video["id"] in requested])
         index = params["page"] - 1
         return FakeResponse(Fake.pages[index] if index < len(Fake.pages) else [])
 
     Fake.pages = []
     Fake.calls = []
+    Fake.videos = []
     monkeypatch.setattr(requests.Session, "get", get)
     return Fake
 
@@ -213,3 +223,36 @@ def test_search_filmot_requires_key(monkeypatch):
 
     with pytest.raises(ValueError):
         search_filmot("q", 1)
+
+
+def test_fetches_full_subtitles_in_batches_of_ten(fake_filmot):
+    fake_filmot.videos = [
+        {
+            "id": str(index),
+            "subtitles": [{"lang": "en", "isauto": 1, "transcript": [{"s": 0, "t": "hi"}]}],
+        }
+        for index in range(11)
+    ]
+
+    tracks = fetch_filmot_subtitles(
+        [str(index) for index in range(11)], api_key="k"
+    )
+
+    assert len(tracks) == 11
+    calls = [call for call in fake_filmot.calls if call["url"].endswith("/getvideos")]
+    assert [len(call["params"]["id"].split(",")) for call in calls] == [10, 1]
+    assert all(call["params"]["columns"] == "subtitles" for call in calls)
+
+
+def test_search_with_transcripts_attaches_tracks(fake_filmot, monkeypatch):
+    fake_filmot.pages = [[video("abc")]]
+    fake_filmot.videos = [{
+        "id": "abc",
+        "subtitles": [{"lang": "en", "isauto": 0, "transcript": []}],
+    }]
+    monkeypatch.setattr(url_sourcing, "load_dotenv", lambda: None)
+    monkeypatch.setenv("FILMOTAPI_KEY", "k")
+
+    result = search_filmot_with_transcripts("q", 1)
+
+    assert result["videos"][0]["subtitle_tracks"][0]["isauto"] == 0

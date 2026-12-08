@@ -1,0 +1,48 @@
+"""End-to-end Filmot query -> audio, transcript and MFA TextGrid artifacts."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from scripts.artifacts import query_slug
+from scripts.mfa.mfa_pipeline import AlignmentResult, mfa_pipeline
+from scripts.pipeline.query_to_resampled_wav_pipeline import (
+    query_to_resampled_wav_pipeline,
+)
+
+
+def query_to_alignment(
+    query: str,
+    *,
+    num_videos: int = 10,
+    data_root: Path = Path("data"),
+) -> list[AlignmentResult]:
+    artifacts = query_to_resampled_wav_pipeline(
+        query,
+        data_root=data_root,
+        num_videos=num_videos,
+    )
+    if not artifacts:
+        return []
+    return mfa_pipeline(Path(data_root) / query_slug(query), query)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query")
+    parser.add_argument("--num-videos", type=int, default=10)
+    parser.add_argument("--data-root", type=Path, default=Path("data"))
+    args = parser.parse_args()
+
+    results = query_to_alignment(
+        args.query,
+        num_videos=args.num_videos,
+        data_root=args.data_root,
+    )
+    aligned = sum(bool(result.spans) for result in results)
+    print(f"Aligned {aligned}/{len(results)} clips for {args.query!r}")
+
+
+if __name__ == "__main__":
+    main()

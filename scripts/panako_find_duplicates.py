@@ -20,6 +20,7 @@ from tqdm import tqdm
 
 from scripts.constants import PANAKO_DEDUPLICATION_RESULT_FILE_NAME
 from scripts.log import warn
+from scripts.artifacts import audio_files
 
 # Passed to every panako call as KEY=VALUE overrides of ~/.panako/config.properties.
 # STRATEGY=PANAKO is the speed-change tolerant algorithm; the config file may say OLAF.
@@ -86,7 +87,7 @@ def panako_find_duplicates(dir: Path) -> Path:
     Returns the path of the result file.
     """
     result = dir / PANAKO_DEDUPLICATION_RESULT_FILE_NAME
-    wavs = [str(path.resolve()) for path in sorted(dir.glob("*.wav"))]
+    wavs = [str(path.resolve()) for path in audio_files(dir)]
     if not wavs:
         result.write_text("")
         return result

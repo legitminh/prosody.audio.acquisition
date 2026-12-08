@@ -1,7 +1,9 @@
 from pathlib import Path
+import shutil
 
 from scripts.log import warn
 from scripts.removal import Removal
+from scripts.artifacts import AUDIO_NAME, METADATA_NAME
 
 
 def delete_identified_duplicates(removals: list[Removal]) -> list[Path]:
@@ -24,7 +26,13 @@ def delete_identified_duplicates(removals: list[Removal]) -> list[Path]:
             warn(f"not deleting {removal.removed.name}: the file it duplicates, {removal.kept.name}, is missing")
             continue
         if removal.removed.is_file():
-            removal.removed.unlink()
+            if (
+                removal.removed.name == AUDIO_NAME
+                and (removal.removed.parent / METADATA_NAME).is_file()
+            ):
+                shutil.rmtree(removal.removed.parent)
+            else:
+                removal.removed.unlink()
             deleted.add(removal.removed)
 
     return sorted(deleted)

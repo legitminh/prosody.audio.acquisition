@@ -11,3 +11,4 @@ wheels/
 *.wav
 *.DS_Store
 *.env
+/data/
