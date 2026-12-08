@@ -1,4 +1,6 @@
-"""End-to-end Filmot query -> audio, transcript and MFA TextGrid artifacts."""
+"""
+End-to-end Filmot query -> audio, transcript and MFA TextGrid artifacts.
+"""
 
 from __future__ import annotations
 
