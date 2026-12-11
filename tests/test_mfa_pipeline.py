@@ -145,3 +145,36 @@ def test_pipeline_reuses_current_alignment(tmp_path, monkeypatch):
         artifact.alignment_path,
         (TimeSpan(0.0, 0.7),),
     )]
+
+
+def test_pipeline_keeps_alignments_when_mfa_skips_an_item(tmp_path, monkeypatch):
+    skipped = ClipArtifact(tmp_path / "some_people" / "a_1000")
+    aligned = ClipArtifact(tmp_path / "some_people" / "b_1000")
+    for artifact in (skipped, aligned):
+        artifact.directory.mkdir(parents=True)
+        artifact.audio_path.write_bytes(b"wav")
+        artifact.transcript_path.write_text("some people\n", encoding="utf-8")
+        artifact.write_metadata({"status": "transcribed"})
+
+    def fake_run(corpus_dir, output_dir, *, model, conda_env):
+        # MFA skips the first utterance (sorted first, like item000000).
+        stems = sorted(path.stem for path in corpus_dir.glob("*.wav"))
+        write_word_grid(output_dir / f"{stems[1]}.TextGrid", [
+            (0.0, 0.3, "some"),
+            (0.3, 0.7, "people"),
+        ])
+
+    monkeypatch.setattr(mfa, "_run_mfa", fake_run)
+
+    results = mfa.mfa_pipeline(tmp_path / "some_people", "some people")
+
+    assert results == [mfa.AlignmentResult(
+        aligned.audio_path,
+        aligned.alignment_path,
+        (TimeSpan(0.0, 0.7),),
+    )]
+    assert aligned.alignment_path.is_file()
+    assert aligned.read_metadata()["status"] == "aligned"
+    assert not skipped.alignment_path.exists()
+    assert skipped.read_metadata()["status"] == "alignment_failed"
+    assert "expected exactly one" in skipped.read_metadata()["error"]

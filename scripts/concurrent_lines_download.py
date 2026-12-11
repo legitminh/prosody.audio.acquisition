@@ -125,6 +125,15 @@ def concurrent_artifact_download(
                 completed.append(clip)
             except Exception as exc:
                 clip.artifact.audio_path.unlink(missing_ok=True)
+                # Record why the folder has no audio; a re-run retries it.
+                hit = clip.hit
+                clip.artifact.write_metadata({
+                    **clip.artifact.read_metadata(),
+                    **{key: hit.get(key) for key in ("video_id", "match_start", "start", "end", "url")},
+                    "query": query,
+                    "status": "download_failed",
+                    "error": str(exc),
+                })
                 error(f"download failed for {clip.artifact.directory.name}: {exc}")
 
     return sorted(completed, key=lambda clip: clip.artifact.directory.name)

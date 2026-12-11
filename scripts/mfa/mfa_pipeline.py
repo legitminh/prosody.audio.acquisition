@@ -12,10 +12,15 @@ import tempfile
 from praatio import textgrid
 
 from scripts.artifacts import ClipArtifact, complete_artifacts
+from scripts.log import error
 
 
 DEFAULT_MODEL = "MontrealCorpusTools/english_mfa"
 DEFAULT_CONDA_ENV = "aligner"
+# MFA's defaults (10/40) drop clips whose transcript runs past the 16 s audio,
+# e.g. caption cues that straddle the clip boundary.
+BEAM = 100
+RETRY_BEAM = 400
 
 
 @dataclass(frozen=True)
@@ -79,6 +84,10 @@ def _run_mfa(
         "--use_g2p",
         "--single_speaker",
         "--fine_tune",
+        "--beam",
+        str(BEAM),
+        "--retry_beam",
+        str(RETRY_BEAM),
         "--clean",
         "--overwrite",
     ]
@@ -100,6 +109,8 @@ def mfa_pipeline(
 
     A temporary MFA corpus is built from each item's audio.wav and
     transcript.txt. Final TextGrids are copied back as alignment.TextGrid.
+    MFA skips utterances it cannot align; those items are reported, marked
+    "alignment_failed" in their metadata and left out of the results.
     """
     if not focus_text.split():
         raise ValueError("focus_text must contain at least one word")
@@ -128,7 +139,11 @@ def mfa_pipeline(
             pending.append(artifact)
 
     if not pending:
-        return [results_by_directory[artifact.directory] for artifact in artifacts]
+        return [
+        results_by_directory[artifact.directory]
+        for artifact in artifacts
+        if artifact.directory in results_by_directory
+    ]
 
     with tempfile.TemporaryDirectory(prefix="prosody-mfa-") as temporary:
         temporary_root = Path(temporary)
@@ -154,15 +169,18 @@ def mfa_pipeline(
         _run_mfa(corpus_dir, output_dir, model=model, conda_env=conda_env)
         for stem, artifact in by_stem.items():
             candidates = list(output_dir.rglob(f"{stem}.TextGrid"))
+            metadata = artifact.read_metadata()
             if len(candidates) != 1:
-                raise RuntimeError(
-                    f"MFA created {len(candidates)} TextGrids for {stem!r}; expected exactly one"
-                )
-            generated = candidates[0]
-            shutil.copy2(generated, artifact.alignment_path)
+                message = f"MFA created {len(candidates)} TextGrids; expected exactly one"
+                metadata.update({"status": "alignment_failed", "error": message})
+                metadata.pop("target_spans", None)
+                artifact.write_metadata(metadata)
+                error(f"alignment failed for {artifact.directory.name}: {message}")
+                continue
+            shutil.copy2(candidates[0], artifact.alignment_path)
             spans = tuple(find_phrase_spans(artifact.alignment_path, focus_text))
 
-            metadata = artifact.read_metadata()
+            metadata.pop("error", None)
             metadata.update({
                 "status": "aligned" if spans else "aligned_target_missing",
                 "alignment_model": model,
@@ -178,4 +196,8 @@ def mfa_pipeline(
                 spans,
             )
 
-    return [results_by_directory[artifact.directory] for artifact in artifacts]
+    return [
+        results_by_directory[artifact.directory]
+        for artifact in artifacts
+        if artifact.directory in results_by_directory
+    ]

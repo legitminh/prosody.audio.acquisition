@@ -63,6 +63,7 @@ def query_to_resampled_wav_pipeline(
         provenance["query"] = query
         existing_metadata = artifact.read_metadata()
         metadata = {**existing_metadata, **provenance}
+        metadata.pop("error", None)
 
         if (
             artifact.transcript_path.is_file()

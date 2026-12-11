@@ -42,8 +42,8 @@ def main() -> None:
         num_videos=args.num_videos,
         data_root=args.data_root,
     )
-    aligned = sum(bool(result.spans) for result in results)
-    print(f"Aligned {aligned}/{len(results)} clips for {args.query!r}")
+    found = sum(bool(result.spans) for result in results)
+    print(f"Aligned {len(results)} clips for {args.query!r}; the phrase was found in {found}")
 
 
 if __name__ == "__main__":

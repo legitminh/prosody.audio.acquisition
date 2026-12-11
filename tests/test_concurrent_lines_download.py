@@ -138,3 +138,23 @@ def test_artifact_download_uses_stable_item_folder_and_audio_name(tmp_path, fake
         ("https://www.youtube.com/watch?v=abc_X-123", 39.0, 55.0, "audio")
     ]
     assert resampled == [("audio.wav", artifact.audio_path)]
+
+
+def test_failed_artifact_download_records_why_in_metadata(tmp_path, fake_tools):
+    _, _, fail = fake_tools
+    fail.add("bad")
+    hits = [
+        {"video_id": "bad", "match_start": 10, "start": 7, "end": 23, "url": "u"},
+        {"video_id": "good", "match_start": 10, "start": 7, "end": 23, "url": "u"},
+    ]
+
+    clips = cld.concurrent_artifact_download("some people", hits, tmp_path / "data")
+
+    assert [clip.hit["video_id"] for clip in clips] == ["good"]
+    failed = cld.artifact_for_hit(tmp_path / "data", "some people", hits[0])
+    assert not failed.audio_path.exists()
+    metadata = failed.read_metadata()
+    assert metadata["status"] == "download_failed"
+    assert metadata["error"] == "ERROR: Video unavailable"
+    assert metadata["video_id"] == "bad"
+    assert metadata["query"] == "some people"
