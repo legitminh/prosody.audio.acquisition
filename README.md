@@ -17,16 +17,19 @@ Put the Filmot key in `.env`:
 FILMOTAPI_KEY=your-key
 ```
 
+### MFA
+see [[docs/MFA_SETUP.md]]
+
 MFA remains in the Conda environment named `aligner`. You do not need to run
 `conda activate aligner`; the pipeline invokes it with `conda run -n aligner`.
 
 ## Run the full pipeline
 
 ```bash
-uv run python -m scripts.pipeline.query_to_alignment \
-  "some people" \
-  --num-videos 100
+uv run python -m main "some people" --num-videos 10
 ```
+`--num-videos` is optional, default: 10
+You can replace "some people" with your choice of query.
 
 The output contract is:
 
