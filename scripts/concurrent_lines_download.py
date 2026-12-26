@@ -98,8 +98,16 @@ def concurrent_artifact_download(
             clip = DownloadedClip(artifact, hit)
 
             if artifact.audio_path.is_file():
-                completed.append(clip)
-                continue
+                metadata = artifact.read_metadata()
+                if (metadata.get("start"), metadata.get("end")) in {
+                    (None, None),
+                    (hit["start"], hit["end"]),
+                }:
+                    completed.append(clip)
+                    continue
+                # The clip window changed: the audio and everything derived from it is stale.
+                for path in (artifact.audio_path, artifact.transcript_path, artifact.alignment_path):
+                    path.unlink(missing_ok=True)
 
             output_without_suffix = artifact.audio_path.with_suffix("")
             future = executor.submit(

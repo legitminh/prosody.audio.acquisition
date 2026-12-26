@@ -33,6 +33,17 @@ class TargetContext:
     word_end: int
     # The transcript with every other occurrence, and everything beyond it, cut away.
     context: str
+    # Index in transcript.split() of the first word of context.
+    context_start: int = 0
+
+    @property
+    def context_words(self) -> list[str]:
+        return self.context.split()
+
+    @property
+    def focus_in_context(self) -> tuple[int, int]:
+        """[start, end) of the occurrence in context_words."""
+        return self.word_start - self.context_start, self.word_end - self.context_start
 
 
 @dataclass(frozen=True)
@@ -56,13 +67,18 @@ class SemanticExtractor(Protocol):
         ...
 
 
-def trim_to_target(words: Sequence[str], spans: Sequence[dict[str, int]], index: int) -> str:
+def context_bounds(spans: Sequence[dict[str, int]], index: int, size: int) -> tuple[int, int]:
     """
-    Keep the words strictly between the neighbouring occurrences of spans[index],
-    so the window holds exactly one occurrence of the focus text.
+    [start, end) word window strictly between the neighbouring occurrences of
+    spans[index], so the window holds exactly one occurrence of the focus text.
     """
     start = spans[index - 1]["end"] if index > 0 else 0
-    end = spans[index + 1]["start"] if index + 1 < len(spans) else len(words)
+    end = spans[index + 1]["start"] if index + 1 < len(spans) else size
+    return start, end
+
+
+def trim_to_target(words: Sequence[str], spans: Sequence[dict[str, int]], index: int) -> str:
+    start, end = context_bounds(spans, index, len(words))
     return " ".join(words[start:end])
 
 
@@ -86,6 +102,7 @@ def target_contexts(artifact: ClipArtifact, focus_text: str) -> list[TargetConte
             word_start=span["start"],
             word_end=span["end"],
             context=trim_to_target(words, spans, index),
+            context_start=context_bounds(spans, index, len(words))[0],
         )
         for index, span in enumerate(spans)
     ]

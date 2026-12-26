@@ -29,6 +29,9 @@ MFA remains in the Conda environment named `aligner`. You do not need to run
 uv run python -m main "some people" --num-videos 10
 ```
 `--num-videos` is optional, default: 10
+`--lead-in` (default 3) and `--clip-duration` (default 16) set how many seconds
+of audio come before the match and how long each clip is. Changing them
+re-downloads and re-transcribes existing clips whose window differs.
 You can replace "some people" with your choice of query.
 
 The output contract is:

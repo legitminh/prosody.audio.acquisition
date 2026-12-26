@@ -18,17 +18,26 @@ def query_to_resampled_wav_pipeline(
     num_videos: int = 10,
     *,
     out_txt: Path | None = None,
+    clip_duration: int = 16,
+    lead_in: float = 3,
     transcript_selector: Callable[..., tuple[str, str]] = choose_transcript,
 ) -> list[ClipArtifact]:
     """
     Search Filmot, download/resample each hit, and create its transcript.
+    Each clip starts lead_in seconds before the match and lasts clip_duration
+    seconds.
 
     Results live under data_root/<query_slug>/<snippet_id> with audio.wav,
     transcript.txt and metadata.json. A failed download or transcript is
     reported and omitted from the return value while its partial directory is
     retained for diagnosis/resume.
     """
-    result = search_filmot_with_transcripts(query, n=num_videos)
+    result = search_filmot_with_transcripts(
+        query,
+        n=num_videos,
+        clip_duration=clip_duration,
+        lead_in=lead_in,
+    )
     hits = result["videos"]
 
     if out_txt is not None:

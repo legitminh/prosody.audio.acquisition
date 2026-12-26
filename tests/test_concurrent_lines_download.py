@@ -158,3 +158,34 @@ def test_failed_artifact_download_records_why_in_metadata(tmp_path, fake_tools):
     assert metadata["error"] == "ERROR: Video unavailable"
     assert metadata["video_id"] == "bad"
     assert metadata["query"] == "some people"
+
+
+def test_artifact_download_reuses_audio_with_the_same_clip_window(tmp_path, fake_tools):
+    downloads, _, _ = fake_tools
+    hit = {"video_id": "abc", "match_start": 10, "start": 7, "end": 23}
+    artifact = cld.artifact_for_hit(tmp_path, "some people", hit)
+    artifact.directory.mkdir(parents=True)
+    artifact.audio_path.write_bytes(b"old")
+    artifact.write_metadata({"start": 7, "end": 23})
+
+    cld.concurrent_artifact_download("some people", [hit], tmp_path)
+
+    assert downloads == []
+    assert artifact.audio_path.read_bytes() == b"old"
+
+
+def test_artifact_download_redownloads_when_the_clip_window_changes(tmp_path, fake_tools):
+    downloads, _, _ = fake_tools
+    hit = {"video_id": "abc", "match_start": 10, "start": 2, "end": 18}
+    artifact = cld.artifact_for_hit(tmp_path, "some people", hit)
+    artifact.directory.mkdir(parents=True)
+    artifact.audio_path.write_bytes(b"old")
+    artifact.transcript_path.write_text("stale\n")
+    artifact.alignment_path.write_text("stale\n")
+    artifact.write_metadata({"start": 7, "end": 23})
+
+    cld.concurrent_artifact_download("some people", [hit], tmp_path)
+
+    assert downloads == [("https://www.youtube.com/watch?v=abc", 2.0, 18.0, "audio")]
+    assert not artifact.transcript_path.exists()
+    assert not artifact.alignment_path.exists()

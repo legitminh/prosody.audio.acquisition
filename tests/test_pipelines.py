@@ -43,8 +43,9 @@ HITS = [
 def fake_acquisition(monkeypatch):
     seen = {}
 
-    def search(query, n):
+    def search(query, n, **kwargs):
         seen["search"] = (query, n)
+        seen["search_kwargs"] = kwargs
         return {"query": query, "count": len(HITS), "videos": HITS}
 
     def download(query, hits, data_root):
@@ -143,7 +144,7 @@ def test_query_to_alignment_composes_acquisition_and_mfa(tmp_path, monkeypatch):
     monkeypatch.setattr(
         alignment_pipeline,
         "query_to_resampled_wav_pipeline",
-        lambda query, data_root, num_videos: calls.append(("download", query, data_root, num_videos)) or [artifact],
+        lambda query, data_root, num_videos, **kwargs: calls.append(("download", query, data_root, num_videos)) or [artifact],
     )
     expected = [AlignmentResult(artifact.audio_path, artifact.alignment_path, (TimeSpan(1, 2),))]
     monkeypatch.setattr(

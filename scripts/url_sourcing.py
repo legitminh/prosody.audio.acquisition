@@ -40,6 +40,7 @@ def search_filmot_complete(
     api_key: str,
     lang: str = "en",
     clip_duration: int = 16,
+    lead_in: float = 3,
     start_date: str | None = None,  # YYYY-MM-DD
     end_date: str | None = None,    # YYYY-MM-DD
 ) -> dict:
@@ -55,6 +56,8 @@ def search_filmot_complete(
         raise ValueError("n must be positive")
     if clip_duration < 1:
         raise ValueError("clip_duration must be positive")
+    if lead_in < 0:
+        raise ValueError("lead_in must not be negative")
 
     # Validate date range
     for value in (start_date, end_date):
@@ -129,7 +132,7 @@ def search_filmot_complete(
                     continue
 
                 match_start = float(timestamp)
-                start = max(0, math.floor(match_start - 3))
+                start = max(0, math.floor(match_start - lead_in))
                 end = start + clip_duration
 
                 if lines:
@@ -232,6 +235,7 @@ def search_filmot_with_transcripts(
     *,
     lang: str = "en",
     clip_duration: int = 16,
+    lead_in: float = 3,
     start_date: str | None = None,
     end_date: str | None = None,
 ) -> dict:
@@ -243,6 +247,7 @@ def search_filmot_with_transcripts(
         api_key=api_key,
         lang=lang,
         clip_duration=clip_duration,
+        lead_in=lead_in,
         start_date=start_date,
         end_date=end_date,
     )

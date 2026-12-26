@@ -94,6 +94,14 @@ def test_custom_clip_duration(fake_filmot):
     assert clip["end"] - clip["start"] == 5
 
 
+def test_custom_lead_in(fake_filmot):
+    fake_filmot.pages = [[video("abc", start=20)]]
+
+    clip = search_filmot_complete("q", 1, api_key="k", lead_in=8)["videos"][0]
+
+    assert (clip["start"], clip["end"]) == (12, 28)
+
+
 def test_sends_exact_phrase_and_api_key(fake_filmot):
     fake_filmot.pages = [[video("abc")]]
 
@@ -191,6 +199,7 @@ def test_stops_when_results_run_out(fake_filmot):
 @pytest.mark.parametrize("kwargs", [
     {"n": 0},
     {"n": 1, "clip_duration": 0},
+    {"n": 1, "lead_in": -1},
     {"n": 1, "start_date": "2021-13-01"},
     {"n": 1, "start_date": "2022-01-01", "end_date": "2021-01-01"},
 ])

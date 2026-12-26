@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import requests
 
@@ -41,14 +41,18 @@ class OllamaExtractor:
         host: str = DEFAULT_HOST,
         options: dict[str, Any] | None = None,
         timeout: float = 300,
+        prompt_builder: Callable[[TargetContext], str] | None = None,
+        name: str | None = None,
     ) -> None:
         self.model = model
         self.question = question
+        # Replaces build_prompt(context, question) for experiments with their own prompt.
+        self.prompt_builder = prompt_builder
         self.host = host.rstrip("/")
         # Deterministic by default so reruns give the same score.
         self.options = {"temperature": 0, **(options or {})}
         self.timeout = timeout
-        self.name = f"ollama:{model}"
+        self.name = name or f"ollama:{model}"
 
     def generate(self, prompt: str) -> str:
         response = requests.post(
@@ -67,7 +71,11 @@ class OllamaExtractor:
     def __call__(self, targets: Sequence[TargetContext]) -> list[SemanticScore]:
         scores: list[SemanticScore] = []
         for target in targets:
-            prompt = build_prompt(target.context, self.question)
+            prompt = (
+                self.prompt_builder(target)
+                if self.prompt_builder
+                else build_prompt(target.context, self.question)
+            )
             answer = self.generate(prompt)
             scores.append(SemanticScore(parse_score(answer), {"prompt": prompt, "response": answer}))
         return scores
