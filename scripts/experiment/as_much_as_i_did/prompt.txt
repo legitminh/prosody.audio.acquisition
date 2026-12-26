@@ -1,19 +1,16 @@
-transcript [ {context} ]
-
-In the transcript above, the subject marked \focus[...] belongs to the comparative phrase "as much as I did".
-Rate the degree of subject difference: how different the focus subject is from the subject it is compared against (normally the subject of the main clause).
+Rate the degree of subject difference in the focus phrase: how different the subject "I" in the focus phrase is from the subject it is compared against (normally the subject of the main clause).
 
 Examples:
-He did as much as \focus[I] did.
+He did as \focus[much as I did].
     rating: 1
     explanation: subject difference, I differ from he
-She loved him as much as \focus[I] did.
+She loved him as \focus[much as I did].
     rating: 1
     explanation: subject difference, I differ from she
-We trained as much as \focus[I] did.
+We trained as \focus[much as I did].
     rating: 0.5
     explanation: partial subject difference, I am part of we
-I don't enjoy it as much as \focus[I] did back then.
+I don't enjoy it as \focus[much as I did] back then.
     rating: 0
     explanation: no subject difference, I is compared with I; only the time differs
 

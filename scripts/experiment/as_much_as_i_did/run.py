@@ -19,35 +19,13 @@ from scripts.log import error
 from scripts.mfa.mfa_pipeline import mfa_pipeline
 from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
 from scripts.semantics.ollama_extractor import OllamaExtractor
-from scripts.semantics.semantic_pipeline import (
-    SCORES_KEY,
-    TargetContext,
-    semantic_pipeline,
-    target_contexts,
-)
-from scripts.transcription import normalized_words
+from scripts.semantics.semantic_pipeline import SCORES_KEY, semantic_pipeline, target_contexts
 
 
 QUERY = "much as i did"
-FOCUS_WORD = "i"
 PROMPT_PATH = Path(__file__).with_name("prompt.txt")
 RATINGS_NAME = "ratings.csv"
 DEFAULT_MODELS = ("qwen3:8b", "gemma4:latest")
-
-
-def mark_focus(target: TargetContext) -> str:
-    """The context with the subject of the occurrence wrapped as \\focus[...]."""
-    words = target.context_words
-    start, end = target.focus_in_context
-    for index in range(start, end):
-        if FOCUS_WORD in normalized_words(words[index]):
-            words[index] = f"\\focus[{words[index]}]"
-            break
-    return " ".join(words)
-
-
-def build_prompt(target: TargetContext) -> str:
-    return PROMPT_PATH.read_text(encoding="utf-8").replace("{context}", mark_focus(target))
 
 
 def extractor_name(model: str) -> str:
@@ -80,7 +58,7 @@ def export_ratings(items_dir: Path, models: list[str]) -> Path:
                 "watch_url": metadata.get("watch_url", ""),
                 "transcript_source": metadata.get("transcript_source", ""),
                 "word_start": target.word_start,
-                "context": mark_focus(target),
+                "transcript": target.marked_transcript,
             }
             for model in models:
                 entries = scores.get(extractor_name(model), [])
@@ -127,10 +105,11 @@ def main() -> None:
         except Exception as exc:  # ratings only need transcripts
             error(f"alignment skipped: {exc}")
 
+    question = PROMPT_PATH.read_text(encoding="utf-8").strip()
     for model in args.models:
         extractor = OllamaExtractor(
             model,
-            prompt_builder=build_prompt,
+            question=question,
             name=extractor_name(model),
             timeout=args.timeout,
         )

@@ -60,12 +60,13 @@ After alignment, score what each occurrence of the phrase means:
 uv run python -m scripts.semantics.semantic_pipeline data/some_people "some people" --model qwen3:8b
 ```
 
-Each occurrence is scored separately. The transcript is cut down to the words
-between the neighbouring occurrences, so `i know some people say that some
-people are mean to some people who are sad` becomes `say that some people are
-mean to` for the middle one. The default prompt is
-`transcript [ <context> ] determine if, in the provided transcript, the phrase some people is used to mean some but not all people. ...`;
-change the question with `--question`.
+Each occurrence is scored separately. The model sees the whole transcript with
+only that occurrence marked, so for the middle one of `i know some people say
+that some people are mean to some people who are sad` it reads `i know some
+people say that \focus[some people] are mean to some people who are sad`. The
+prompt is `transcript [ <marked transcript> ]`, then a line explaining that
+`\focus[...]` marks the focus phrase, then the question; change the question
+with `--question`.
 
 Scores go to `metadata.json` under `semantic_scores.<extractor name>`, one entry
 per occurrence with its word indices, the score (`null` if the answer had no

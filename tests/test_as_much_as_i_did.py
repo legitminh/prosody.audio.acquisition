@@ -2,7 +2,6 @@ import csv
 
 import scripts.experiment.as_much_as_i_did.run as experiment
 from scripts.artifacts import ClipArtifact
-from scripts.semantics.semantic_pipeline import target_contexts
 
 
 def make_artifact(root, transcript, metadata):
@@ -14,19 +13,11 @@ def make_artifact(root, transcript, metadata):
     return artifact
 
 
-def test_prompt_marks_the_focus_subject_of_this_occurrence(tmp_path):
-    artifact = make_artifact(
-        tmp_path,
-        "I ate as much as I did. He ran as much as I did, I think",
-        {},
-    )
+def test_prompt_file_uses_the_focus_marker_for_the_whole_phrase():
+    prompt = experiment.PROMPT_PATH.read_text(encoding="utf-8")
 
-    second = target_contexts(artifact, experiment.QUERY)[1]
-    prompt = experiment.build_prompt(second)
-
-    assert experiment.mark_focus(second) == "He ran as much as \\focus[I] did, I think"
-    assert prompt.startswith("transcript [ He ran as much as \\focus[I] did, I think ]")
-    assert "{context}" not in prompt
+    assert "He did as \\focus[much as I did]." in prompt
+    assert "{" not in prompt
 
 
 def test_export_writes_one_row_per_occurrence_with_blank_human_rating(tmp_path):
@@ -43,7 +34,7 @@ def test_export_writes_one_row_per_occurrence_with_blank_human_rating(tmp_path):
 
     [row] = list(csv.DictReader(path.open(encoding="utf-8")))
     assert row["clip"] == "vid_1000"
-    assert row["context"] == "he did as much as \\focus[I] did"
+    assert row["transcript"] == "he did as \\focus[much as I did]"
     assert row["m rating"] == "1.0"
     assert row["m explanation"] == "I differ from he"
     assert row["human_rating"] == ""

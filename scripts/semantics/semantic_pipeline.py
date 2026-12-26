@@ -22,28 +22,37 @@ from scripts.transcription import target_word_indices
 SCORES_KEY = "semantic_scores"
 
 
+FOCUS_MARKER = "\\focus"
+
+
+def mark_focus(words: Sequence[str], start: int, end: int) -> str:
+    """Join words, wrapping words[start:end] as \\focus[...]."""
+    return " ".join([
+        *words[:start],
+        f"{FOCUS_MARKER}[{' '.join(words[start:end])}]",
+        *words[end:],
+    ])
+
+
 @dataclass(frozen=True)
 class TargetContext:
-    """One occurrence of the focus text and the transcript window around it."""
+    """One occurrence of the focus text within its full transcript."""
 
     artifact: ClipArtifact
     focus_text: str
     # [start, end) of the occurrence in transcript.split().
     word_start: int
     word_end: int
-    # The transcript with every other occurrence, and everything beyond it, cut away.
-    context: str
-    # Index in transcript.split() of the first word of context.
-    context_start: int = 0
+    transcript: str
 
     @property
-    def context_words(self) -> list[str]:
-        return self.context.split()
+    def words(self) -> list[str]:
+        return self.transcript.split()
 
     @property
-    def focus_in_context(self) -> tuple[int, int]:
-        """[start, end) of the occurrence in context_words."""
-        return self.word_start - self.context_start, self.word_end - self.context_start
+    def marked_transcript(self) -> str:
+        """The whole transcript with only this occurrence wrapped as \\focus[...]."""
+        return mark_focus(self.words, self.word_start, self.word_end)
 
 
 @dataclass(frozen=True)
@@ -67,24 +76,9 @@ class SemanticExtractor(Protocol):
         ...
 
 
-def context_bounds(spans: Sequence[dict[str, int]], index: int, size: int) -> tuple[int, int]:
-    """
-    [start, end) word window strictly between the neighbouring occurrences of
-    spans[index], so the window holds exactly one occurrence of the focus text.
-    """
-    start = spans[index - 1]["end"] if index > 0 else 0
-    end = spans[index + 1]["start"] if index + 1 < len(spans) else size
-    return start, end
-
-
-def trim_to_target(words: Sequence[str], spans: Sequence[dict[str, int]], index: int) -> str:
-    start, end = context_bounds(spans, index, len(words))
-    return " ".join(words[start:end])
-
-
 def target_contexts(artifact: ClipArtifact, focus_text: str) -> list[TargetContext]:
     """
-    Build one context per focus-text occurrence. Word indices come from
+    Build one target per focus-text occurrence. Word indices come from
     metadata.json and are recomputed (and saved) when missing.
     """
     transcript = artifact.transcript_path.read_text(encoding="utf-8")
@@ -94,17 +88,15 @@ def target_contexts(artifact: ClipArtifact, focus_text: str) -> list[TargetConte
         spans = target_word_indices(transcript, focus_text)
         metadata["target_word_indices"] = spans
         artifact.write_metadata(metadata)
-    words = transcript.split()
     return [
         TargetContext(
             artifact=artifact,
             focus_text=focus_text,
             word_start=span["start"],
             word_end=span["end"],
-            context=trim_to_target(words, spans, index),
-            context_start=context_bounds(spans, index, len(words))[0],
+            transcript=transcript.strip(),
         )
-        for index, span in enumerate(spans)
+        for span in spans
     ]
 
 
@@ -140,6 +132,10 @@ def semantic_pipeline(
                 raise RuntimeError(f"extractor returned {len(scores)} scores for {len(targets)} targets")
         except Exception as exc:
             error(f"semantic extraction failed for {artifact.directory.name}: {exc}")
+            # Don't let scores from an earlier run pass for this run's.
+            metadata = artifact.read_metadata()
+            if metadata.get(SCORES_KEY, {}).pop(extractor.name, None) is not None:
+                artifact.write_metadata(metadata)
             continue
 
         metadata = artifact.read_metadata()

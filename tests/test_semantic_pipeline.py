@@ -2,7 +2,12 @@ import pytest
 
 import scripts.semantics.ollama_extractor as ollama
 from scripts.artifacts import ClipArtifact
-from scripts.semantics.ollama_extractor import OllamaExtractor, build_prompt, parse_score
+from scripts.semantics.ollama_extractor import (
+    DEFAULT_QUESTION,
+    FOCUS_NOTE,
+    OllamaExtractor,
+    parse_score,
+)
 from scripts.semantics.semantic_pipeline import (
     SemanticScore,
     semantic_pipeline,
@@ -30,18 +35,18 @@ class RecordingExtractor:
 
     def __call__(self, targets):
         self.calls.append(targets)
-        return [SemanticScore(0.5, {"seen": target.context}) for target in targets]
+        return [SemanticScore(0.5, {"seen": target.marked_transcript}) for target in targets]
 
 
-def test_each_context_is_trimmed_to_the_neighbouring_occurrences(tmp_path):
+def test_each_target_marks_only_its_own_occurrence_in_the_full_transcript(tmp_path):
     artifact = make_artifact(tmp_path, "a_1000", SENTENCE)
 
-    contexts = [target.context for target in target_contexts(artifact, "some people")]
+    marked = [target.marked_transcript for target in target_contexts(artifact, "some people")]
 
-    assert contexts == [
-        "i know some people say that",
-        "say that some people are mean to",
-        "are mean to some people who are sad",
+    assert marked == [
+        "i know \\focus[some people] say that some people are mean to some people who are sad",
+        "i know some people say that \\focus[some people] are mean to some people who are sad",
+        "i know some people say that some people are mean to \\focus[some people] who are sad",
     ]
 
 
@@ -62,7 +67,7 @@ def test_existing_word_indices_are_used(tmp_path):
 
     [target] = target_contexts(artifact, "some people")
 
-    assert (target.word_start, target.word_end, target.context) == (1, 2, "a b c d")
+    assert (target.word_start, target.word_end, target.marked_transcript) == (1, 2, "a \\focus[b] c d")
 
 
 def test_pipeline_writes_scores_per_occurrence_under_extractor_name(tmp_path):
@@ -72,12 +77,12 @@ def test_pipeline_writes_scores_per_occurrence_under_extractor_name(tmp_path):
     results = semantic_pipeline(tmp_path, "some people", extractor)
 
     assert results == {artifact.directory: [
-        SemanticScore(0.5, {"seen": "x some people y"}),
-        SemanticScore(0.5, {"seen": "y some people z"}),
+        SemanticScore(0.5, {"seen": "x \\focus[some people] y some people z"}),
+        SemanticScore(0.5, {"seen": "x some people y \\focus[some people] z"}),
     ]}
     assert artifact.read_metadata()["semantic_scores"] == {"fake": [
-        {"start": 1, "end": 3, "score": 0.5, "seen": "x some people y"},
-        {"start": 4, "end": 6, "score": 0.5, "seen": "y some people z"},
+        {"start": 1, "end": 3, "score": 0.5, "seen": "x \\focus[some people] y some people z"},
+        {"start": 4, "end": 6, "score": 0.5, "seen": "x some people y \\focus[some people] z"},
     ]}
     assert artifact.read_metadata()["status"] == "aligned"
 
@@ -107,6 +112,20 @@ def test_pipeline_reports_extractor_failure_and_continues(tmp_path, capsys):
 
     assert list(results) == [good.directory]
     assert "semantic extraction failed for a_1000: model offline" in capsys.readouterr().err
+
+
+def test_failed_overwrite_removes_stale_scores(tmp_path):
+    artifact = make_artifact(tmp_path, "a_1000", "some people", {
+        "semantic_scores": {"fake": [{"score": 1}], "other": [{"score": 0}]},
+    })
+
+    class BrokenExtractor(RecordingExtractor):
+        def __call__(self, targets):
+            raise RuntimeError("timed out")
+
+    semantic_pipeline(tmp_path, "some people", BrokenExtractor(), overwrite=True)
+
+    assert artifact.read_metadata()["semantic_scores"] == {"other": [{"score": 0}]}
 
 
 def test_pipeline_rejects_missing_artifacts(tmp_path):
@@ -151,8 +170,26 @@ def test_ollama_extractor_prompts_once_per_target(tmp_path, monkeypatch):
     assert extractor.name == "ollama:tiny"
     assert [url for url, _ in requests_seen] == ["http://ollama:1/api/generate"] * 2
     assert [body["prompt"] for _, body in requests_seen] == [
-        build_prompt("x some people y"),
-        build_prompt("y some people z"),
+        f"transcript [ x \\focus[some people] y some people z ]\n{FOCUS_NOTE}\n{DEFAULT_QUESTION}",
+        f"transcript [ x some people y \\focus[some people] z ]\n{FOCUS_NOTE}\n{DEFAULT_QUESTION}",
     ]
+    assert "\\focus[...] marks the focus phrase" in FOCUS_NOTE
     assert requests_seen[0][1]["options"] == {"temperature": 0}
-    assert build_prompt("ctx").startswith("transcript [ ctx ] determine if")
+
+
+def test_ollama_extractor_question_can_be_overridden(tmp_path, monkeypatch):
+    make_artifact(tmp_path, "a_1000", "some people")
+    prompts = []
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"response": "1"}
+
+    monkeypatch.setattr(ollama.requests, "post", lambda url, json, timeout: prompts.append(json["prompt"]) or FakeResponse())
+
+    semantic_pipeline(tmp_path, "some people", OllamaExtractor("tiny", question="Rate it."))
+
+    assert prompts == [f"transcript [ \\focus[some people] ]\n{FOCUS_NOTE}\nRate it."]

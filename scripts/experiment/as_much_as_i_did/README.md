@@ -3,15 +3,16 @@
 Does the subject of "as much as **I** did" differ from the subject it is
 compared against?
 
-- *He did as much as I did* → 1, I differ from he
-- *We trained as much as I did* → 0.5, I am part of we
-- *I don't enjoy it as much as I did* → 0, same subject, only the time differs
+- *He did as \focus[much as I did]* → 1, I differ from he
+- *We trained as \focus[much as I did]* → 0.5, I am part of we
+- *I don't enjoy it as \focus[much as I did]* → 0, same subject, only the time differs
 
 ## Files
 
-- `prompt.txt`: the prompt. `{context}` is replaced with the trimmed transcript,
-  with the focus subject marked as `\focus[I]`. Edit it freely; rerun with
-  `--overwrite` to re-rate.
+- `prompt.txt`: the question and examples. The pipeline puts the full
+  transcript before it, with the occurrence being rated marked as
+  `\focus[much as I did]`, plus a line saying what `\focus` means. Edit it
+  freely; rerun with `--overwrite` to re-rate.
 - `run.py`: searches Filmot for `much as i did`, downloads and transcribes the
   clips, aligns them with MFA, rates each occurrence with each model, and
   writes `data/much_as_i_did/ratings.csv`.
@@ -31,8 +32,8 @@ and re-transcribes clips whose stored window differs.
 
 ## Checking the model
 
-`ratings.csv` has one row per occurrence: the clip, a YouTube link, the context
-the model saw, each model's rating and explanation, and empty `human_rating`
+`ratings.csv` has one row per occurrence: the clip, a YouTube link, the marked
+transcript the model saw, each model's rating and explanation, and empty `human_rating`
 and `notes` columns. Fill in `human_rating` (0 to 1) and compare. Each clip's
 `metadata.json` also keeps the full prompt and raw response under
 `semantic_scores["as_much_as_i_did:ollama:<model>"]`.

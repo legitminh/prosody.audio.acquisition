@@ -7,10 +7,14 @@ from typing import Any, Callable, Sequence
 
 import requests
 
-from scripts.semantics.semantic_pipeline import SemanticScore, TargetContext
+from scripts.semantics.semantic_pipeline import FOCUS_MARKER, SemanticScore, TargetContext
 
 
 DEFAULT_HOST = "http://localhost:11434"
+FOCUS_NOTE = (
+    f"In the transcript, {FOCUS_MARKER}[...] marks the focus phrase. Answer only "
+    "about that marked occurrence; other occurrences of the same words are context."
+)
 DEFAULT_QUESTION = (
     "determine if, in the provided transcript, the phrase some people is used to "
     "mean some but not all people. answer with 1 for some but not all, 0 and the "
@@ -20,8 +24,8 @@ _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _NUMBER = re.compile(r"(?<![\w.])(?:0?\.\d+|[01](?:\.\d+)?)(?![\w.])")
 
 
-def build_prompt(context: str, question: str = DEFAULT_QUESTION) -> str:
-    return f"transcript [ {context} ] {question}"
+def build_prompt(target: TargetContext, question: str = DEFAULT_QUESTION) -> str:
+    return f"transcript [ {target.marked_transcript} ]\n{FOCUS_NOTE}\n{question}"
 
 
 def parse_score(response: str) -> float | None:
@@ -46,7 +50,7 @@ class OllamaExtractor:
     ) -> None:
         self.model = model
         self.question = question
-        # Replaces build_prompt(context, question) for experiments with their own prompt.
+        # Replaces build_prompt(target, question) entirely, including FOCUS_NOTE.
         self.prompt_builder = prompt_builder
         self.host = host.rstrip("/")
         # Deterministic by default so reruns give the same score.
@@ -74,7 +78,7 @@ class OllamaExtractor:
             prompt = (
                 self.prompt_builder(target)
                 if self.prompt_builder
-                else build_prompt(target.context, self.question)
+                else build_prompt(target, self.question)
             )
             answer = self.generate(prompt)
             scores.append(SemanticScore(parse_score(answer), {"prompt": prompt, "response": answer}))
