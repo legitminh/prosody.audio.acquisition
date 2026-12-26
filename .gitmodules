@@ -1,0 +1,3 @@
+[submodule "third_party/wavelet_prosody_toolkit"]
+	path = third_party/wavelet_prosody_toolkit
+	url = https://github.com/asuni/wavelet_prosody_toolkit.git

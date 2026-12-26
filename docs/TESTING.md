@@ -14,7 +14,7 @@ uv run pytest              # offline tests, about 20 seconds (mostly Panako's JV
 Expected result:
 
 ```
-127 passed, 2 deselected
+154 passed, 2 deselected
 ```
 
 **deselected** means the two network tests, which are off by default.
@@ -31,6 +31,8 @@ Expected result:
 | `test_remove_duplicates.py` | Olaf identify and remove (same identify, chain and `fake_remove` checks as Panako). Reading Olaf's JSON: keep one clip per duplicate group, 50% threshold boundary, short overlaps kept, self matches and missing files ignored, nothing deleted outside the folder | nothing (hand-written Olaf output) |
 | `test_pipelines.py` | How each pipeline chains the steps, deleting `dedup_results.json` at the end, the summary line, empty folders, `scripts/main.py` | nothing (all steps faked) |
 | `test_semantic_pipeline.py` | Trimming each transcript to one focus-text occurrence, computing missing `target_word_indices`, writing scores per extractor, skipping already-scored clips, extractor failures, parsing the model's score, the Ollama request | nothing (Ollama is faked) |
+| `test_prosody_pipeline.py` | Real parselmouth features on synthetic tones (relative pitch, slope, pauses, word and focus mapping, JSON round trip), writing `prosody_analysis.json`, reusing features and keeping labels per labeller, several labellers in one pass, the `--labeller` names, discarding labels when features change, labeller failures, assigning consonants to syllable nuclei, the contrast labeller's ranking | nothing |
+| `test_wavelet_labeller.py` | Merging config overrides into the toolkit defaults, the two normalisers, both word-to-phone spreads, the real toolkit analysis on a synthetic clip, the speaker pitch range and the odd-ceiling crash workaround | the `third_party/wavelet_prosody_toolkit` submodule |
 | `test_integration.py` | Real `sox` resampling (rate, channels, in-place overwrite). Real `olaf dedup` plus the Olaf remover on synthetic noise clips, with the index cleared between folders | `sox`, `olaf` |
 | `test_network.py` | One live Filmot search, plus a real download and resample of one clip (checks it is exactly 16 s) | `FILMOTAPI_KEY` in `.env`, internet, `ffmpeg`, `sox` |
 

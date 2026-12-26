@@ -6,10 +6,13 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "dotenv>=0.9.9",
+    "matplotlib>=3.11.2",
     "mlx-whisper>=0.4.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "praat-parselmouth>=0.4.7",
     "praatio>=6.2.2",
     "requests>=2.34.2",
     "tqdm>=4.70.1",
+    "wavelet-prosody-toolkit",
     "yt-dlp>=2026.10.26",
 ]
 
@@ -26,3 +29,8 @@ markers = [
     "integration: needs local tools (sox, olaf) but no network",
     "network: hits Filmot and YouTube; run with -m network",
 ]
+
+[tool.uv.sources]
+# Upstream's wheel omits the prosody_tools subpackage, so install the pinned
+# submodule in editable mode, which exposes the whole source tree.
+wavelet-prosody-toolkit = { path = "third_party/wavelet_prosody_toolkit", editable = true }
