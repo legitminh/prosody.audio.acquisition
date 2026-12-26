@@ -44,8 +44,35 @@ data/
 ```
 
 `metadata.json` records the Filmot/YouTube provenance, transcript source,
-processing status, MFA model, and the aligned start/end spans of the query.
+processing status, MFA model, the aligned start/end spans of the query, and
+`target_word_indices`: the `[start, end)` positions of each query occurrence in
+the whitespace-split `transcript.txt`.
 Stable item IDs make reruns resumable instead of creating duplicate clips.
+
+## Semantic extraction
+
+After alignment, score what each occurrence of the phrase means:
+
+```bash
+uv run python -m scripts.semantics.semantic_pipeline data/some_people "some people" --model qwen3:8b
+```
+
+Each occurrence is scored separately. The transcript is cut down to the words
+between the neighbouring occurrences, so `i know some people say that some
+people are mean to some people who are sad` becomes `say that some people are
+mean to` for the middle one. The default prompt is
+`transcript [ <context> ] determine if, in the provided transcript, the phrase some people is used to mean some but not all people. ...`;
+change the question with `--question`.
+
+Scores go to `metadata.json` under `semantic_scores.<extractor name>`, one entry
+per occurrence with its word indices, the score (`null` if the answer had no
+number in [0, 1]), the prompt and the raw response. Already-scored clips are
+skipped; pass `--overwrite` to rescore.
+
+The technique is pluggable. `semantic_pipeline(items_dir, focus_text, extractor)`
+accepts any object with a `name` and a `__call__(targets) -> list[SemanticScore]`
+(see `SemanticExtractor` in `scripts/semantics/semantic_pipeline.py`).
+`OllamaExtractor` is one implementation; a linear probe would be another.
 
 ## Transcript quality policy
 

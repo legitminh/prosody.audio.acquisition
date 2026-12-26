@@ -5,6 +5,7 @@ import pytest
 from scripts.transcription import (
     choose_transcript,
     contains_phrase,
+    phrase_word_spans,
     transcript_for_interval,
 )
 
@@ -30,6 +31,11 @@ def test_extracts_only_cues_overlapping_clip():
 def test_phrase_matching_normalizes_case_and_punctuation():
     assert contains_phrase("Well, SOME people!", "some people")
     assert not contains_phrase("some other people", "some people")
+
+
+def test_phrase_word_spans_index_whitespace_tokens():
+    assert phrase_word_spans("I know, Some people! say some people", "some people") == [(2, 4), (5, 7)]
+    assert phrase_word_spans("some other people", "some people") == []
 
 
 def test_manual_caption_with_target_wins_without_running_whisper(tmp_path):

@@ -84,6 +84,7 @@ def test_query_pipeline_creates_one_atomic_artifact_per_hit(tmp_path, monkeypatc
     metadata = json.loads(artifacts[0].metadata_path.read_text())
     assert metadata["transcript_source"] == "test"
     assert metadata["status"] == "transcribed"
+    assert metadata["target_word_indices"] == [{"start": 1, "end": 3}]
     assert urls.read_text().splitlines() == [hit["url"] for hit in HITS]
 
 
@@ -130,6 +131,7 @@ def test_query_pipeline_reuses_existing_transcript_on_resume(tmp_path, monkeypat
     assert resumed == first
     assert all(
         artifact.transcript_path.read_text() == "some people already done\n"
+        and artifact.read_metadata()["target_word_indices"] == [{"start": 0, "end": 2}]
         for artifact in resumed
     )
 

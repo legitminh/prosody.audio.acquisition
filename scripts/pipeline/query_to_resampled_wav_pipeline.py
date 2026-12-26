@@ -8,7 +8,7 @@ from typing import Callable
 from scripts.artifacts import ClipArtifact, query_slug
 from scripts.concurrent_lines_download import concurrent_artifact_download
 from scripts.log import error
-from scripts.transcription import choose_transcript
+from scripts.transcription import choose_transcript, target_word_indices
 from scripts.url_sourcing import search_filmot_with_transcripts
 
 
@@ -74,6 +74,9 @@ def query_to_resampled_wav_pipeline(
                 if artifact.alignment_path.is_file()
                 else "transcribed"
             )
+            metadata["target_word_indices"] = target_word_indices(
+                artifact.transcript_path.read_text(encoding="utf-8"), query
+            )
             artifact.write_metadata(metadata)
             completed.append(artifact)
             continue
@@ -99,6 +102,7 @@ def query_to_resampled_wav_pipeline(
         metadata.update({
             "status": "transcribed",
             "transcript_source": source,
+            "target_word_indices": target_word_indices(transcript, query),
         })
         artifact.write_metadata(metadata)
         completed.append(artifact)

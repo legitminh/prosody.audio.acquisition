@@ -14,7 +14,7 @@ uv run pytest              # offline tests, about 20 seconds (mostly Panako's JV
 Expected result:
 
 ```
-87 passed, 2 deselected
+127 passed, 2 deselected
 ```
 
 **deselected** means the two network tests, which are off by default.
@@ -30,6 +30,7 @@ Expected result:
 | `test_panako_integration.py` | Real Panako with `STRATEGY=PANAKO`: finds copies played 10% faster or slower, ignores unrelated clips, leaves the database empty afterwards, clears it between folders, reports failures with the log path. Full dedup pipeline with only search and download faked: exact, sped-up and slowed-down copies collapse to one clip each | `panako` (with `~/.panako/panako.jar`), `sox` |
 | `test_remove_duplicates.py` | Olaf identify and remove (same identify, chain and `fake_remove` checks as Panako). Reading Olaf's JSON: keep one clip per duplicate group, 50% threshold boundary, short overlaps kept, self matches and missing files ignored, nothing deleted outside the folder | nothing (hand-written Olaf output) |
 | `test_pipelines.py` | How each pipeline chains the steps, deleting `dedup_results.json` at the end, the summary line, empty folders, `scripts/main.py` | nothing (all steps faked) |
+| `test_semantic_pipeline.py` | Trimming each transcript to one focus-text occurrence, computing missing `target_word_indices`, writing scores per extractor, skipping already-scored clips, extractor failures, parsing the model's score, the Ollama request | nothing (Ollama is faked) |
 | `test_integration.py` | Real `sox` resampling (rate, channels, in-place overwrite). Real `olaf dedup` plus the Olaf remover on synthetic noise clips, with the index cleared between folders | `sox`, `olaf` |
 | `test_network.py` | One live Filmot search, plus a real download and resample of one clip (checks it is exactly 16 s) | `FILMOTAPI_KEY` in `.env`, internet, `ffmpeg`, `sox` |
 

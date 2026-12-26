@@ -27,6 +27,40 @@ def contains_phrase(text: str, phrase: str) -> bool:
     return any(words[index:index + size] == target for index in range(len(words) - size + 1))
 
 
+def phrase_word_spans(text: str, phrase: str) -> list[tuple[int, int]]:
+    """
+    Return [start, end) indices into text.split() for each non-overlapping
+    occurrence of phrase, matched the same way as contains_phrase.
+    """
+    target = normalized_words(phrase)
+    if not target:
+        raise ValueError("phrase must contain at least one word")
+    # One entry per normalized word, remembering which whitespace token it came from.
+    words: list[tuple[str, int]] = [
+        (word, token_index)
+        for token_index, token in enumerate(text.split())
+        for word in normalized_words(token)
+    ]
+    size = len(target)
+    spans: list[tuple[int, int]] = []
+    index = 0
+    while index <= len(words) - size:
+        if [word for word, _ in words[index:index + size]] == target:
+            spans.append((words[index][1], words[index + size - 1][1] + 1))
+            index += size
+        else:
+            index += 1
+    return spans
+
+
+def target_word_indices(transcript: str, phrase: str) -> list[dict[str, int]]:
+    """Word positions of phrase in transcript.split(); end is exclusive."""
+    return [
+        {"start": start, "end": end}
+        for start, end in phrase_word_spans(transcript, phrase)
+    ]
+
+
 def track_is_manual(track: dict[str, Any]) -> bool:
     value = track.get("isauto", track.get("is_auto", True))
     return value in (0, False, "0", "false", "False")
