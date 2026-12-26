@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-import scripts.panako_find_duplicates as panako_find_duplicates
+import scripts.deduplication.panako_find_duplicates as panako_find_duplicates
 import scripts.pipeline.query_to_deduplicated_pipeline as dedup_pipeline
 from scripts.artifacts import ClipArtifact, query_slug
 from scripts.constants import PANAKO_DEDUPLICATION_RESULT_FILE_NAME
-from scripts.identify_duplicates_from_panako_out import read_panako_rows
+from scripts.deduplication.identify_duplicates_from_panako_out import read_panako_rows
 from tests.helpers import change_speed, make_melody_wav, requires_panako, requires_sox
 
 pytestmark = [pytest.mark.integration, requires_panako, requires_sox]

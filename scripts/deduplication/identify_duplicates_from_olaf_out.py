@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from scripts.removal import Removal, point_to_kept
+from scripts.deduplication.removal import Removal, point_to_kept
 
 from scripts.constants import DEDUPLICATION_THRESHOLD
 from scripts.artifacts import audio_files

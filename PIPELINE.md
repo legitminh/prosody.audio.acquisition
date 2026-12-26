@@ -14,8 +14,8 @@ Duplicates are found with **Panako 2.1** using its `PANAKO` strategy. It still m
 | 1. Search | `scripts/url_sourcing.py` | Asks the Filmot subtitle search API for `n` distinct videos whose subtitles contain the exact phrase. For each video it takes the first hit and builds an embed URL that starts 3 s before the phrase and runs 16 s: `https://www.youtube.com/embed/<id>?start=S&end=S+16`. |
 | 2. Download | `scripts/concurrent_lines_download.py`, `scripts/download_segment.py` | Downloads each clip's audio with the project's yt-dlp (`python -m yt_dlp`), 4 at a time, as `0.wav`, `1.wav`, … in the output folder. Cuts are exact and existing files are overwritten. A failed clip is reported and skipped. |
 | 3. Resample | `scripts/resample.py` | Converts the clips downloaded in this run, in place, to mono, 16 kHz, −3 dB using `sox`. A clip that fails is deleted and reported. |
-| 4. Find duplicates | `scripts/panako_find_duplicates.py` | Clears Panako's database (`panako clear`), runs `panako store` on every clip and then `panako query` on every clip, all with `STRATEGY=PANAKO`. Writes the query output to `<folder>/dedup_results.csv`, then clears the database again. |
-| 5. Remove duplicates | `scripts/remove_duplicates_from_panako_out.py` = `identify_duplicates_from_panako_out.py` then `delete_identified_duplicates.py` | **Identify** returns a list of `Removal(removed, kept)` pairs without touching any file, and **delete** removes each `removed` file. Identify marks byte-identical copies first; Panako stores identical files only once, so it can't match them against each other. Then it reads the CSV in file order: when a match spans at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. The first clip of each group survives. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.csv`. |
+| 4. Find duplicates | `scripts/deduplication/panako_find_duplicates.py` | Clears Panako's database (`panako clear`), runs `panako store` on every clip and then `panako query` on every clip, all with `STRATEGY=PANAKO`. Writes the query output to `<folder>/dedup_results.csv`, then clears the database again. |
+| 5. Remove duplicates | `scripts/deduplication/remove_duplicates_from_panako_out.py` = `identify_duplicates_from_panako_out.py` then `delete_identified_duplicates.py` | **Identify** returns a list of `Removal(removed, kept)` pairs without touching any file, and **delete** removes each `removed` file. Identify marks byte-identical copies first; Panako stores identical files only once, so it can't match them against each other. Then it reads the CSV in file order: when a match spans at least 50% of a clip's duration, it keeps the clip that was queried and deletes the matched one. The first clip of each group survives. Only files in the output folder are ever deleted. The full pipeline then deletes `dedup_results.csv`. |
 
 Pipelines that chain these steps live in `scripts/pipeline/`:
 
@@ -46,7 +46,7 @@ Pipelines that chain these steps live in `scripts/pipeline/`:
    - **Strategy.** You don't need to edit `~/.panako/config.properties`. The pipeline always passes `STRATEGY=PANAKO`, even if the file says `STRATEGY=OLAF`.
    - **Errors.** The `panako` launcher writes Java's errors to `~/.panako/log/panako_stderr.log`. If the pipeline says `panako ... failed`, look there.
 
-   *(Optional)* Olaf is only needed for the old Olaf scripts. Install it following the notes at the top of `scripts/olaf_find_duplicates.py`.
+   *(Optional)* Olaf is only needed for the old Olaf scripts. Install it following the notes at the top of `scripts/deduplication/olaf_find_duplicates.py`.
 4. Create `.env` in the repo root:
    ```sh
    cp .env_example .env
@@ -121,8 +121,8 @@ Deduplicate a folder that is already downloaded and resampled. This leaves `dedu
 ```sh
 uv run python -c '
 from pathlib import Path
-from scripts.panako_find_duplicates import panako_find_duplicates
-from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
+from scripts.deduplication.panako_find_duplicates import panako_find_duplicates
+from scripts.deduplication.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
 remove_duplicates_from_panako_out(panako_find_duplicates(Path("16KHz/wav/object")))
 '
 ```
@@ -132,7 +132,7 @@ To see what would be removed without deleting anything, call identify on its own
 ```sh
 uv run python -c '
 from pathlib import Path
-from scripts.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out
+from scripts.deduplication.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out
 for r in identify_duplicates_from_panako_out(Path("16KHz/wav/object/dedup_results.csv")):
     print(r.removed.name, "duplicates", r.kept.name)
 '

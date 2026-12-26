@@ -1,8 +1,8 @@
 
 from pathlib import Path
 
-from scripts.delete_identified_duplicates import delete_identified_duplicates
-from scripts.identify_duplicates_from_olaf_out import identify_duplicates_from_olaf_out
+from scripts.deduplication.delete_identified_duplicates import delete_identified_duplicates
+from scripts.deduplication.identify_duplicates_from_olaf_out import identify_duplicates_from_olaf_out
 
 
 def remove_duplicates_from_olaf_out(json_path: Path, fake_remove = False) -> list[Path]:

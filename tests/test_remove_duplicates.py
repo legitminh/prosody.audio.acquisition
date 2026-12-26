@@ -4,9 +4,9 @@ Uses hand-written Olaf output and empty placeholder wavs, so no tools are needed
 """
 import pytest
 
-from scripts.identify_duplicates_from_olaf_out import identify_duplicates_from_olaf_out
-from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
-from scripts.removal import Removal
+from scripts.deduplication.identify_duplicates_from_olaf_out import identify_duplicates_from_olaf_out
+from scripts.deduplication.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
+from scripts.deduplication.removal import Removal
 from tests.helpers import olaf_match, olaf_record, write_olaf_output
 
 

@@ -4,9 +4,9 @@ Uses hand-written Panako output and short placeholder wavs, so no tools are need
 """
 import pytest
 
-from scripts.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out, read_panako_rows
-from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
-from scripts.removal import Removal
+from scripts.deduplication.identify_duplicates_from_panako_out import identify_duplicates_from_panako_out, read_panako_rows
+from scripts.deduplication.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
+from scripts.deduplication.removal import Removal
 from tests.helpers import panako_row, write_panako_output, write_silence_wav
 
 

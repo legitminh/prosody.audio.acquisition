@@ -3,8 +3,8 @@ The Removal list shared by both identify steps, and the step that deletes it.
 """
 import pytest
 
-from scripts.delete_identified_duplicates import delete_identified_duplicates
-from scripts.removal import Removal, point_to_kept
+from scripts.deduplication.delete_identified_duplicates import delete_identified_duplicates
+from scripts.deduplication.removal import Removal, point_to_kept
 
 
 @pytest.fixture

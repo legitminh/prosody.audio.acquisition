@@ -8,8 +8,8 @@ import wave
 
 import pytest
 
-import scripts.olaf_find_duplicates as olaf_find_duplicates
-from scripts.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
+import scripts.deduplication.olaf_find_duplicates as olaf_find_duplicates
+from scripts.deduplication.remove_duplicates_from_olaf_out import remove_duplicates_from_olaf_out
 from scripts.resample import resample
 from tests.helpers import make_noise_wav, requires_olaf, requires_sox
 

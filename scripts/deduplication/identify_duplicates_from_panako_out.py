@@ -3,7 +3,7 @@ import wave
 from pathlib import Path
 
 from scripts.log import warn
-from scripts.removal import Removal, point_to_kept
+from scripts.deduplication.removal import Removal, point_to_kept
 from scripts.constants import DEDUPLICATION_THRESHOLD
 from scripts.artifacts import audio_files
 # Columns of a `panako query` result row, separated by ";":

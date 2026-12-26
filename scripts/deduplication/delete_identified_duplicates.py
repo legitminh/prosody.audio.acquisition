@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 
 from scripts.log import warn
-from scripts.removal import Removal
+from scripts.deduplication.removal import Removal
 from scripts.artifacts import AUDIO_NAME, METADATA_NAME
 
 

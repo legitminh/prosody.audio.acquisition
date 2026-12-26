@@ -3,8 +3,8 @@ uv run -m scripts.pipeline.query_to_deduplicated_pipeline
 """
 from pathlib import Path
 
-from scripts.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
-from scripts.panako_find_duplicates import panako_find_duplicates
+from scripts.deduplication.remove_duplicates_from_panako_out import remove_duplicates_from_panako_out
+from scripts.deduplication.panako_find_duplicates import panako_find_duplicates
 from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
 from scripts.artifacts import audio_files, query_slug
 
