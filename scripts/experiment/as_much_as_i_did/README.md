@@ -24,6 +24,12 @@ first one: *I hope **you** enjoyed it as much as I did* is `different`.
 - `run.py`: searches Filmot for `much as i did`, downloads and transcribes the
   clips, aligns them with MFA, labels each occurrence with each model, and
   exports a sheet for checking the labels.
+- `score_prominence.py`: scores every word of each aligned clip with
+  [emphases](https://github.com/interactiveaudiolab/emphases) and saves
+  `emphases.json` in the clip folder. It has its own environment, because
+  emphases needs an older torch than this project.
+- `plot_prominence.py`: bar graph of prominence for each label, with 95%
+  confidence intervals and counts.
 
 ## Output
 
@@ -62,6 +68,21 @@ Clips are skipped if the model already answered the same prompt, so editing
 The lead-in defaults to 8 s rather than the pipeline's 3 s, so the compared
 subject is more likely to be in the clip. Changing the clip window re-downloads
 and re-transcribes clips whose stored window differs.
+
+## Prominence graph
+
+After `run.py` has labelled and aligned the clips:
+
+```bash
+uv run --script scripts/experiment/as_much_as_i_did/score_prominence.py
+uv run python -m scripts.experiment.as_much_as_i_did.plot_prominence
+```
+
+This writes `data/much_as_i_did/prominence_i.png`. `--measure` picks `i`
+(default), `did`, `much` or `i-did` ("I" minus "did"), and `--model` picks whose
+labels to use. Clips without a valid label or a matching scored phrase are
+skipped with a message. `--min-word-duration 0.03` also skips phrases with a
+word under 30 ms, which usually means a bad alignment.
 
 ## Checking the model
 
