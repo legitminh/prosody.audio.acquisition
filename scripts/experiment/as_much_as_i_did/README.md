@@ -1,42 +1,73 @@
-# "as much as I did": degree of subject difference
+# "as much as I did": subject difference
 
-Does the subject of "as much as **I** did" differ from the subject it is
-compared against?
+Is the subject of "as much as **I** did" the same as the subject it is compared
+against?
 
-- *He did as \focus[much as I did]* → 1, I differ from he
-- *We trained as \focus[much as I did]* → 0.5, I am part of we
-- *I don't enjoy it as \focus[much as I did]* → 0, same subject, only the time differs
+| Label | Meaning | Example |
+|---|---|---|
+| `same` | I compared with I | *I don't enjoy it as \focus[much as I did]* |
+| `overlap` | a group that includes I | *We trained as \focus[much as I did]* |
+| `different` | someone else | *He did as \focus[much as I did]* |
+| `unclear` | the transcript doesn't show it | *\focus[much as I did] on Monday* |
+
+The labels are categories, not points on a 0-1 scale, so the analysis can test
+whether `overlap` falls between the other two instead of assuming it.
+
+The compared subject is the one whose verb the phrase modifies, not always the
+first one: *I hope **you** enjoyed it as much as I did* is `different`.
 
 ## Files
 
-- `prompt.txt`: the question and examples. The pipeline puts the full
-  transcript before it, with the occurrence being rated marked as
-  `\focus[much as I did]`, plus a line saying what `\focus` means. Edit it
-  freely; rerun with `--overwrite` to re-rate.
+- `prompt.txt`: the question, labels and examples. The full transcript goes
+  before it, with the occurrence being labelled marked as
+  `\focus[much as I did]`, plus a line saying what `\focus` means.
 - `run.py`: searches Filmot for `much as i did`, downloads and transcribes the
-  clips, aligns them with MFA, rates each occurrence with each model, and
-  writes `data/much_as_i_did/ratings.csv`.
+  clips, aligns them with MFA, labels each occurrence with each model, and
+  exports a sheet for checking the labels.
+
+## Output
+
+Each clip folder gets a `subject_difference.json` beside its `audio.wav`:
+
+```json
+{
+  "qwen3:8b": [
+    {
+      "start": 5, "end": 9,
+      "label": "different",
+      "compared_subject": "you",
+      "explanation": "...",
+      "prompt": "...", "response": "..."
+    }
+  ]
+}
+```
+
+There is one entry per occurrence. `start` and `end` are its word positions in
+the transcript. `label` is `null` if the model's answer had no valid label.
+`metadata.json` is not used for labels; `semantic_scores` there holds ratings
+from the older 0-1 prompt.
 
 ## Run
 
 ```bash
 uv run python -m scripts.experiment.as_much_as_i_did.run                     # 20 clips, 8 s lead-in, 16 s long
 uv run python -m scripts.experiment.as_much_as_i_did.run --lead-in 5 --clip-duration 20
-uv run python -m scripts.experiment.as_much_as_i_did.run --skip-download --models llama3.1:8b
-uv run python -m scripts.experiment.as_much_as_i_did.run --skip-download --overwrite   # after editing prompt.txt
+uv run python -m scripts.experiment.as_much_as_i_did.run --skip-download --skip-alignment --models llama3.1:8b
 ```
 
-The lead-in defaults to 8 s rather than the pipeline's 3 s, so the main-clause
+Clips are skipped if the model already answered the same prompt, so editing
+`prompt.txt` relabels everything on the next run. `--overwrite` forces it.
+
+The lead-in defaults to 8 s rather than the pipeline's 3 s, so the compared
 subject is more likely to be in the clip. Changing the clip window re-downloads
 and re-transcribes clips whose stored window differs.
 
 ## Checking the model
 
-`ratings.csv` has one row per occurrence: the clip, a YouTube link, the marked
-transcript the model saw, each model's rating and explanation, and empty `human_rating`
-and `notes` columns. Fill in `human_rating` (0 to 1) and compare. Each clip's
-`metadata.json` also keeps the full prompt and raw response under
-`semantic_scores["as_much_as_i_did:ollama:<model>"]`.
-
-Re-running `run.py` rewrites `ratings.csv` but keeps the `human_rating` and
-`notes` you entered (matched by clip and word position).
+`data/much_as_i_did/subject_difference.csv` has one row per occurrence: the
+clip, a YouTube link, the marked transcript, each model's label, compared
+subject and explanation, and empty `human_label` and `notes` columns. Label from
+the transcript without listening, so the prominence can't sway you. Rerunning
+rewrites the sheet but keeps `human_label` and `notes` (matched by clip and word
+position).

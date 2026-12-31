@@ -1,20 +1,36 @@
-Rate the degree of subject difference in the focus phrase: how different the subject "I" in the focus phrase is from the subject it is compared against (normally the subject of the main clause).
+Decide whether the subject "I" in the focus phrase is the same as the subject it is compared against.
+
+The compared subject is the subject of the verb that the focus phrase modifies. It is often inside a smaller clause, so do not just take the first subject of the sentence. In "I think she danced as \focus[much as I did]", the comparison is with "she" (she danced), not with "I" (I think). If that verb has no subject of its own, use the person understood to be doing it: in "I wanted to sing as \focus[much as I did]", that is "I".
+
+Labels:
+- same: the compared subject is the speaker, "I". Only something else differs, such as the time or the expectation.
+- overlap: the compared subject is a group that includes the speaker, such as "we".
+- different: the compared subject does not include the speaker, such as "he", "you", "they", "nobody" or "my sister".
+- unclear: the transcript does not show what the compared subject is, for example because it is cut off.
 
 Examples:
-He did as \focus[much as I did].
-    rating: 1
-    explanation: subject difference, I differ from he
-She loved him as \focus[much as I did].
-    rating: 1
-    explanation: subject difference, I differ from she
+He ran as \focus[much as I did].
+    compared_subject: he
+    label: different
+    explanation: he ran, compared with how much I ran
+I think she danced as \focus[much as I did].
+    compared_subject: she
+    label: different
+    explanation: she danced, "I think" is not part of the comparison
 We trained as \focus[much as I did].
-    rating: 0.5
-    explanation: partial subject difference, I am part of we
-I don't enjoy it as \focus[much as I did] back then.
-    rating: 0
-    explanation: no subject difference, I is compared with I; only the time differs
+    compared_subject: we
+    label: overlap
+    explanation: we includes I
+I don't travel as \focus[much as I did] back then.
+    compared_subject: I
+    label: same
+    explanation: I is compared with I, only the time differs
+\focus[much as I did] on Monday and so on.
+    compared_subject: none
+    label: unclear
+    explanation: the clause being compared is missing
 
-Answer with 1 for a completely different subject, 0 for the same subject, and values in between for intermediate cases (overlapping or ambiguous subjects).
 Reply in exactly this format:
-rating: <number from 0 to 1>
+compared_subject: <the word or words from the transcript, or none>
+label: <same, overlap, different or unclear>
 explanation: <one short sentence>

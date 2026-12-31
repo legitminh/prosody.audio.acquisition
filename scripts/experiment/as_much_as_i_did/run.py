@@ -1,7 +1,7 @@
 """
 "as much as I did" experiment: download clips, transcribe and align them, ask
-Ollama models to rate the degree of subject difference, and export a sheet
-for checking the ratings by hand.
+Ollama models whether the subject changes, and export a sheet for checking the
+labels by hand. Labels are saved in each clip folder as subject_difference.json.
 
     uv run python -m scripts.experiment.as_much_as_i_did.run
     uv run python -m scripts.experiment.as_much_as_i_did.run --lead-in 5 --clip-duration 20
@@ -11,38 +11,100 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 from pathlib import Path
 import re
+from typing import Any
 
-from scripts.artifacts import complete_artifacts, query_slug
+from tqdm import tqdm
+
+from scripts.artifacts import ClipArtifact, complete_artifacts, query_slug
 from scripts.log import error
 from scripts.mfa.mfa_pipeline import mfa_pipeline
 from scripts.pipeline.query_to_resampled_wav_pipeline import query_to_resampled_wav_pipeline
-from scripts.semantics.ollama_extractor import OllamaExtractor
-from scripts.semantics.semantic_pipeline import SCORES_KEY, semantic_pipeline, target_contexts
+from scripts.semantics.ollama_extractor import OllamaExtractor, build_prompt
+from scripts.semantics.semantic_pipeline import target_contexts
 
 
 QUERY = "much as i did"
 PROMPT_PATH = Path(__file__).with_name("prompt.txt")
-RATINGS_NAME = "ratings.csv"
+LABELS_NAME = "subject_difference.json"
+SHEET_NAME = "subject_difference.csv"
+LABELS = ("same", "overlap", "different", "unclear")
 DEFAULT_MODELS = ("qwen3:8b", "gemma4:latest")
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 
 
-def extractor_name(model: str) -> str:
-    return f"as_much_as_i_did:ollama:{model}"
+def parse_response(response: str) -> dict[str, str | None]:
+    """Read the reply format in prompt.txt. label is None if it is missing or not in LABELS."""
+    answer = _THINK_BLOCK.sub("", response)
+
+    def value(key: str) -> str | None:
+        match = re.search(rf"^[ \t*]*{key}[ \t*]*:[ \t*]*(.+)$", answer, re.IGNORECASE | re.MULTILINE)
+        return match.group(1).strip(" \t\r*") if match else None
+
+    label = (value("label") or "").lower().rstrip(".")
+    return {
+        "label": label if label in LABELS else None,
+        "compared_subject": value("compared_subject"),
+        "explanation": value("explanation"),
+    }
 
 
-def explanation(response: str) -> str:
-    match = re.search(r"explanation:\s*(.+)", response, re.IGNORECASE)
-    return match.group(1).strip() if match else response.strip()
+def read_labels(artifact: ClipArtifact) -> dict[str, list[dict[str, Any]]]:
+    """Return {model: [one entry per occurrence]} from the clip folder."""
+    path = artifact.directory / LABELS_NAME
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-def export_ratings(items_dir: Path, models: list[str]) -> Path:
+def write_labels(artifact: ClipArtifact, labels: dict[str, list[dict[str, Any]]]) -> None:
+    (artifact.directory / LABELS_NAME).write_text(
+        json.dumps(labels, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+    )
+
+
+def label_clips(items_dir: Path, extractor: OllamaExtractor, *, overwrite: bool = False) -> None:
     """
-    One row per occurrence, with human_rating/notes columns to fill in. Values
+    Label every occurrence in every clip and save it beside the clip's audio.
+    Clips are skipped if this model already answered the exact same prompts, so
+    editing prompt.txt or a transcript relabels what it affects.
+    """
+    artifacts = complete_artifacts(items_dir)
+    if not artifacts:
+        raise ValueError(f"No audio.wav/transcript.txt artifact pairs found in {items_dir}")
+    for artifact in tqdm(artifacts, desc=extractor.model, unit="clip"):
+        targets = target_contexts(artifact, QUERY)
+        prompts = [build_prompt(target, extractor.question) for target in targets]
+        labels = read_labels(artifact)
+        done = labels.get(extractor.model)
+        if not overwrite and done is not None and [entry["prompt"] for entry in done] == prompts:
+            continue
+        try:
+            answers = extractor(targets)
+        except Exception as exc:
+            error(f"labelling failed for {artifact.directory.name}: {exc}")
+            # Don't let labels from an earlier prompt pass for this run's.
+            if labels.pop(extractor.model, None) is not None:
+                write_labels(artifact, labels)
+            continue
+        labels[extractor.model] = [
+            {
+                "start": target.word_start,
+                "end": target.word_end,
+                **parse_response(answer.details["response"]),
+                **answer.details,
+            }
+            for target, answer in zip(targets, answers)
+        ]
+        write_labels(artifact, labels)
+
+
+def export_sheet(items_dir: Path, models: list[str]) -> Path:
+    """
+    One row per occurrence, with human_label/notes columns to fill in. Values
     already entered in an existing sheet are carried over.
     """
-    path = items_dir / RATINGS_NAME
+    path = items_dir / SHEET_NAME
     entered: dict[tuple[str, str], dict[str, str]] = {}
     if path.is_file():
         with path.open(encoding="utf-8", newline="") as file:
@@ -51,8 +113,8 @@ def export_ratings(items_dir: Path, models: list[str]) -> Path:
     rows = []
     for artifact in complete_artifacts(items_dir):
         metadata = artifact.read_metadata()
-        scores = metadata.get(SCORES_KEY, {})
-        for index, target in enumerate(target_contexts(artifact, QUERY)):
+        labels = read_labels(artifact)
+        for target in target_contexts(artifact, QUERY):
             row = {
                 "clip": artifact.directory.name,
                 "watch_url": metadata.get("watch_url", ""),
@@ -61,12 +123,13 @@ def export_ratings(items_dir: Path, models: list[str]) -> Path:
                 "transcript": target.marked_transcript,
             }
             for model in models:
-                entries = scores.get(extractor_name(model), [])
-                entry = entries[index] if index < len(entries) else {}
-                row[f"{model} rating"] = entry.get("score", "")
-                row[f"{model} explanation"] = explanation(entry.get("response", ""))
+                entry = next(
+                    (entry for entry in labels.get(model, []) if entry["start"] == target.word_start), {},
+                )
+                for key in ("label", "compared_subject", "explanation"):
+                    row[f"{model} {key}"] = entry.get(key) or ""
             old = entered.get((row["clip"], str(row["word_start"])), {})
-            row["human_rating"] = old.get("human_rating", "")
+            row["human_label"] = old.get("human_label", "")
             row["notes"] = old.get("notes", "")
             rows.append(row)
 
@@ -84,10 +147,10 @@ def main() -> None:
     parser.add_argument("--lead-in", type=float, default=8, help="seconds of audio before the match")
     parser.add_argument("--data-root", type=Path, default=Path("data"))
     parser.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS))
-    parser.add_argument("--skip-download", action="store_true", help="only rate the clips already on disk")
+    parser.add_argument("--skip-download", action="store_true", help="only label the clips already on disk")
     parser.add_argument("--skip-alignment", action="store_true")
     parser.add_argument("--timeout", type=float, default=300, help="seconds to wait for each model answer")
-    parser.add_argument("--overwrite", action="store_true", help="re-rate clips that already have ratings")
+    parser.add_argument("--overwrite", action="store_true", help="relabel clips even if the prompt is unchanged")
     args = parser.parse_args()
 
     items_dir = args.data_root / query_slug(QUERY)
@@ -102,20 +165,15 @@ def main() -> None:
     if not args.skip_alignment:
         try:
             mfa_pipeline(items_dir, QUERY)
-        except Exception as exc:  # ratings only need transcripts
+        except Exception as exc:  # labels only need transcripts
             error(f"alignment skipped: {exc}")
 
     question = PROMPT_PATH.read_text(encoding="utf-8").strip()
     for model in args.models:
-        extractor = OllamaExtractor(
-            model,
-            question=question,
-            name=extractor_name(model),
-            timeout=args.timeout,
-        )
-        semantic_pipeline(items_dir, QUERY, extractor, overwrite=args.overwrite)
+        extractor = OllamaExtractor(model, question=question, timeout=args.timeout)
+        label_clips(items_dir, extractor, overwrite=args.overwrite)
 
-    path = export_ratings(items_dir, args.models)
+    path = export_sheet(items_dir, args.models)
     print(f"Wrote {path}")
 
 
